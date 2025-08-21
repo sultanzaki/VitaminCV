@@ -17,48 +17,30 @@ type ParsedSection = {
   whyImportant: string;
 };
 
+const cleanText = (text: string) => {
+  return text.replace(/[:*]/g, '').trim();
+}
+
 const parseAnalysis = (report: string): ParsedSection[] => {
-  const sections = report.split(/\n(?=\d+\.\s.*)/).filter(s => s.trim() !== '');
+  const sections = report.split(/\d+\.\s+/).filter(s => s.trim() !== '');
 
   return sections.map(sectionText => {
-      const lines = sectionText.trim().split('\n');
-      const title = lines[0] || 'Untitled Section';
-      const content = lines.slice(1).join('\n');
+    const parts = sectionText.split(/Analysis:|Action Point:|Why It’s Important for You:/i);
+    if (parts.length < 4) {
+      // Fallback for sections that don't split correctly
+      const titleMatch = sectionText.match(/(.*?)\n/);
+      const title = titleMatch ? cleanText(titleMatch[1]) : 'Untitled Section';
+      return { title: title, analysis: cleanText(sectionText.replace(titleMatch ? titleMatch[0] : '', '')), actionPoint: '', whyImportant: '' };
+    }
+    const [title, analysis, actionPoint, whyImportant] = parts;
 
-      const analysisMarker = 'Analysis';
-      const actionPointMarker = 'Action Point';
-      const whyImportantMarker = 'Why It’s Important for You';
-
-      const actionPointIndex = content.indexOf(actionPointMarker);
-      const whyImportantIndex = content.indexOf(whyImportantMarker);
-
-      const analysisContent = content.substring(
-          content.indexOf(analysisMarker) + analysisMarker.length,
-          actionPointIndex > -1 ? actionPointIndex : whyImportantIndex > -1 ? whyImportantIndex : content.length
-      ).trim();
-
-      let actionPointContent = '';
-      if (actionPointIndex > -1) {
-          actionPointContent = content.substring(
-              actionPointIndex + actionPointMarker.length,
-              whyImportantIndex > -1 ? whyImportantIndex : content.length
-          ).trim();
-      }
-
-      let whyImportantContent = '';
-      if (whyImportantIndex > -1) {
-          whyImportantContent = content.substring(
-              whyImportantIndex + whyImportantMarker.length
-          ).trim();
-      }
-
-      return {
-          title,
-          analysis: analysisContent,
-          actionPoint: actionPointContent,
-          whyImportant: whyImportantContent
-      };
-  }).filter(s => s.analysis || s.actionPoint || s.whyImportant);
+    return {
+      title: cleanText(title),
+      analysis: cleanText(analysis),
+      actionPoint: cleanText(actionPoint),
+      whyImportant: cleanText(whyImportant),
+    };
+  }).filter(s => s.title && (s.analysis || s.actionPoint || s.whyImportant));
 };
 
 export default function Home() {
