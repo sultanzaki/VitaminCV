@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, useEffect } from "react";
+import { useState, type FormEvent, useEffect, useRef } from "react";
 import { analyzeResume, type AnalyzeResumeOutput } from "@/ai/flows/analyze-resume";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,47 +8,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, Wand2, AlertTriangle, ArrowLeft, Briefcase } from "lucide-react";
-
-type ParsedSection = {
-  title: string;
-  analysis: string;
-  actionPoint: string;
-  whyImportant: string;
-};
-
-const jobFacts = [
-  "Tailoring your resume for each job application can increase your chances of getting an interview by over 50%.",
-  "87% of recruiters use LinkedIn to check candidates. Make sure your profile is up-to-date!",
-  "Using action verbs like 'managed', 'developed', or 'led' can make your resume more impactful.",
-  "Most recruiters spend only 6-7 seconds scanning a resume. Keep it concise and easy to read.",
-  "Over 98% of Fortune 500 companies use Applicant Tracking Systems (ATS) to screen resumes.",
-  "Including a well-written cover letter can still be a deciding factor for many hiring managers.",
-  "Networking is responsible for filling up to 85% of all jobs.",
-  "The average length of a job search is about 5 months.",
-];
+import { FileUp, Loader2, AlertTriangle } from "lucide-react";
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [currentFact, setCurrentFact] = useState('');
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isLoading) {
-      setCurrentFact(jobFacts[Math.floor(Math.random() * jobFacts.length)]);
-      interval = setInterval(() => {
-        setCurrentFact(jobFacts[Math.floor(Math.random() * jobFacts.length)]);
-      }, 5000);
+    if (analysis && resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-    return () => {
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, [isLoading]);
+  }, [analysis]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files.length > 0) {
@@ -59,6 +32,7 @@ export default function Home() {
         return;
       }
       setFile(selectedFile);
+      setAnalysis(null);
       setError(null);
     }
   };
@@ -96,125 +70,23 @@ export default function Home() {
         setIsLoading(false);
     }
   };
-
-  const handleReset = () => {
-    setFile(null);
-    setAnalysis(null);
-    setError(null);
-    setIsLoading(false);
-    const fileInput = document.getElementById('resume-upload') as HTMLInputElement;
-    if (fileInput) {
-        fileInput.value = "";
-    }
-  };
   
   const analysisSections = analysis?.analysisReport;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4 font-sans dark:bg-gray-900">
-      <div className="w-full max-w-4xl mx-auto my-12 space-y-8">
+    <main className="flex min-h-screen flex-col items-center bg-background p-4 md:p-12 font-sans">
+      <div className="w-full max-w-3xl space-y-12">
 
-        {!analysis && !isLoading && (
-           <div className="text-center space-y-4">
-             <div className="inline-block bg-slate-100 p-4 rounded-xl">
-                <Briefcase className="h-10 w-10 text-slate-700" />
-             </div>
-             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-800 dark:text-white">ResumeSage AI</h1>
-             <p className="text-gray-600 dark:text-gray-300 text-lg max-w-2xl mx-auto">
-               Upload your resume to get instant, AI-powered feedback. We&apos;ll help you optimize it to land your dream job.
-             </p>
-           </div>
-        )}
+        <div className="text-center space-y-2">
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">CVku</h1>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Upload your resume to get instant, AI-powered feedback.
+            </p>
+        </div>
 
-        {isLoading && (
-          <div className="text-center space-y-6 flex flex-col items-center">
-            <Loader2 className="h-14 w-14 text-slate-700 animate-spin" />
-             <h2 className="text-3xl font-semibold tracking-tight">Analyzing your resume...</h2>
-             <p className="text-gray-500 max-w-md mx-auto">Our AI is working its magic. This might take a moment.</p>
-             <Card className="mt-8 w-full max-w-md animate-fade-in bg-white dark:bg-gray-800 shadow-md">
-                <CardHeader>
-                    <CardTitle className="text-md font-medium text-gray-500 dark:text-gray-400">Job Seeking Fact</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-gray-700 dark:text-gray-200 text-center text-lg">{currentFact}</p>
-                </CardContent>
-             </Card>
-          </div>
-        )}
-
-        {analysis && !isLoading && analysisSections && analysisSections.length > 0 && (
-          <Card className="bg-white dark:bg-gray-800 shadow-lg border-gray-200 dark:border-gray-700 rounded-2xl">
-            <CardHeader className="p-8">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-                <div className="space-y-2">
-                  <CardTitle className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white">Your Analysis Report</CardTitle>
-                  <CardDescription className="text-gray-500 dark:text-gray-400 text-base">
-                    Here is a detailed breakdown of your resume&apos;s strengths and weaknesses.
-                  </CardDescription>
-                </div>
-                <Button variant="outline" onClick={handleReset} className="dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
-                  <ArrowLeft className="mr-2 h-4 w-4" />Analyze Another
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="p-8 pt-0">
-              <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-                {analysisSections.map((section, index) => (
-                  <AccordionItem value={`item-${index}`} key={index} className="border-b dark:border-gray-700">
-                    <AccordionTrigger className="text-left hover:no-underline text-xl font-semibold text-gray-700 dark:text-gray-200">
-                      {section.title}
-                    </AccordionTrigger>
-                    <AccordionContent className="pt-4 pb-6">
-                      <div className="space-y-6">
-                        {section.analysis && (
-                           <div className="space-y-2">
-                            <h4 className="font-semibold text-gray-800 dark:text-white text-lg">Analysis</h4>
-                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
-                          </div>
-                        )}
-                        {section.actionPoint && (
-                          <div className="space-y-2">
-                            <h4 className="font-semibold text-gray-800 dark:text-white text-lg">Action Point</h4>
-                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-base">{section.actionPoint}</p>
-                          </div>
-                        )}
-                        {section.whyImportant && (
-                          <div className="space-y-2">
-                            <h4 className="font-semibold text-gray-800 dark:text-white text-lg">Why It’s Important</h4>
-                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-base">{section.whyImportant}</p>
-                          </div>
-                        )}
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </CardContent>
-          </Card>
-        )}
-        
-        {analysis && !isLoading && (!analysisSections || analysisSections.length === 0) && (
-             <Card className="bg-white dark:bg-gray-800 shadow-lg border-gray-200 dark:border-gray-700 rounded-2xl">
-                <CardHeader className="p-8 items-center text-center">
-                    <AlertTriangle className="h-10 w-10 text-destructive" />
-                    <CardTitle className="text-2xl font-bold text-gray-800 dark:text-white">Analysis Failed</CardTitle>
-                </CardHeader>
-                <CardContent className="p-8 pt-0 text-center space-y-4">
-                    <p className="text-gray-600 dark:text-gray-300">
-                       We're sorry, but the AI was unable to analyze your resume. This can sometimes happen with complex PDF layouts. Please try a different resume or check if the PDF is text-selectable.
-                    </p>
-                     <Button variant="outline" onClick={handleReset} className="dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
-                        <ArrowLeft className="mr-2 h-4 w-4" />Try Again
-                    </Button>
-                </CardContent>
-            </Card>
-        )}
-
-
-        {!analysis && !isLoading && (
-          <Card className="w-full max-w-lg mx-auto bg-white dark:bg-gray-800 shadow-lg rounded-2xl border-gray-200 dark:border-gray-700">
+        <Card className="w-full shadow-none border">
             <CardContent className="p-8">
-              {error && (
+              {error && !isLoading && (
                 <Alert variant="destructive" className="mb-6">
                   <AlertTriangle className="h-4 w-4" />
                   <AlertTitle>Upload Error</AlertTitle>
@@ -223,17 +95,75 @@ export default function Home() {
               )}
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid w-full items-center gap-2">
-                  <Label htmlFor="resume-upload" className="sr-only">PDF Document</Label>
-                  <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="file:text-slate-600 dark:file:text-slate-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-                   <p className="text-sm text-gray-500 dark:text-gray-400 pt-1">Please upload a PDF file (max 5MB).</p>
+                  <Label htmlFor="resume-upload" className="font-semibold">Upload your Resume</Label>
+                  <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} />
+                   <p className="text-sm text-muted-foreground pt-1">Please upload a PDF file (max 5MB).</p>
                 </div>
-                <Button type="submit" className="w-full bg-slate-800 hover:bg-slate-900 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-slate-300" size="lg" disabled={!file || isLoading}>
-                  <Wand2 className="mr-2 h-5 w-5" /> Analyze Resume
+                <Button type="submit" className="w-full" size="lg" disabled={!file || isLoading}>
+                    {isLoading ? (
+                        <>
+                            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyzing...
+                        </>
+                    ) : (
+                        <>
+                            Analyze Resume
+                        </>
+                    )}
                 </Button>
               </form>
             </CardContent>
           </Card>
-        )}
+
+
+        <div ref={resultsRef} className="scroll-mt-12">
+            {analysis && !isLoading && analysisSections && analysisSections.length > 0 && (
+              <div className="space-y-8">
+                <div className="text-center">
+                    <h2 className="text-3xl font-bold tracking-tight">Analysis Report</h2>
+                    <p className="text-muted-foreground">Here is the breakdown of your resume.</p>
+                </div>
+                <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+                    {analysisSections.map((section, index) => (
+                    <AccordionItem value={`item-${index}`} key={index}>
+                        <AccordionTrigger className="text-left text-lg font-semibold text-foreground">
+                        {section.title}
+                        </AccordionTrigger>
+                        <AccordionContent className="pt-4 pb-6">
+                        <div className="space-y-6">
+                            {section.analysis && (
+                            <div className="space-y-2">
+                                <h4 className="font-semibold text-muted-foreground text-base">Analysis</h4>
+                                <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
+                            </div>
+                            )}
+                            {section.actionPoint && section.actionPoint !== "No improvement needed" && (
+                            <div className="space-y-2">
+                                <h4 className="font-semibold text-muted-foreground text-base">Action Point</h4>
+                                <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.actionPoint}</p>
+                            </div>
+                            )}
+                        </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                    ))}
+                </Accordion>
+              </div>
+            )}
+            
+            {analysis && !isLoading && (!analysisSections || analysisSections.length === 0) && (
+                <Card>
+                    <CardHeader className="items-center text-center">
+                        <AlertTriangle className="h-10 w-10 text-destructive" />
+                        <CardTitle className="text-2xl font-bold">Analysis Failed</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-8 pt-0 text-center space-y-4">
+                        <p className="text-muted-foreground">
+                        We're sorry, but the AI was unable to analyze your resume. This can sometimes happen with complex PDF layouts or unsupported formats. Please try a different resume or check if the PDF is text-selectable.
+                        </p>
+                    </CardContent>
+                </Card>
+            )}
+        </div>
       </div>
     </main>
   );
