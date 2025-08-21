@@ -5,29 +5,29 @@ import { analyzeResume, type AnalyzeResumeOutput } from "@/ai/flows/analyze-resu
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FileUp, Loader2, AlertTriangle } from "lucide-react";
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (analysis && resultsRef.current) {
       resultsRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [analysis]);
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files.length > 0) {
-      const selectedFile = event.target.files[0];
-       if (selectedFile.size > 5 * 1024 * 1024) { // 5MB limit
-        setError("File is too large. Please upload a file smaller than 5MB.");
+  
+  const handleFileSelect = (selectedFile: File | null) => {
+    if (selectedFile) {
+      if (selectedFile.size > 5 * 1024 * 1024) { // 5MB limit
+        setError("Ukuran file terlalu besar. Harap unggah file kurang dari 5MB.");
         setFile(null);
         return;
       }
@@ -35,12 +35,37 @@ export default function Home() {
       setAnalysis(null);
       setError(null);
     }
+  }
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files.length > 0) {
+      handleFileSelect(event.target.files[0]);
+    }
+  };
+  
+  const handleDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+  };
+  
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+      handleFileSelect(event.dataTransfer.files[0]);
+      event.dataTransfer.clearData();
+    }
   };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!file) {
-      setError("Please select a PDF file to analyze.");
+      setError("Silakan pilih file PDF untuk dianalisis.");
       return;
     }
 
@@ -57,16 +82,16 @@ export default function Home() {
         setAnalysis(result);
       } catch (e) {
         if (e instanceof Error) {
-          setError(`An error occurred during analysis: ${e.message}`);
+          setError(`Terjadi kesalahan saat analisis: ${e.message}`);
         } else {
-          setError("An unknown error occurred during analysis.");
+          setError("Terjadi kesalahan yang tidak diketahui saat analisis.");
         }
       } finally {
         setIsLoading(false);
       }
     };
     reader.onerror = () => {
-        setError("Failed to read the file. Please try again.");
+        setError("Gagal membaca file. Silakan coba lagi.");
         setIsLoading(false);
     }
   };
@@ -74,39 +99,51 @@ export default function Home() {
   const analysisSections = analysis?.analysisReport;
 
   return (
-    <main className="flex min-h-screen flex-col items-center bg-background p-4 md:p-12 font-sans">
-      <div className="w-full max-w-3xl space-y-12">
+    <main className="flex min-h-screen flex-col items-center bg-background p-4 md:p-12 font-sans animate-fade-in">
+      <div className="w-full max-w-3xl space-y-8">
 
         <div className="text-center space-y-2">
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">CVku</h1>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Upload your resume to get instant, AI-powered feedback.
+              Dapatkan umpan balik instan untuk CV Anda dengan kekuatan AI.
             </p>
         </div>
 
         <Card className="w-full shadow-none border">
-            <CardContent className="p-8">
+            <CardContent className="p-6 md:p-8">
               {error && !isLoading && (
                 <Alert variant="destructive" className="mb-6">
                   <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>Upload Error</AlertTitle>
+                  <AlertTitle>Kesalahan Unggah</AlertTitle>
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
               <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid w-full items-center gap-2">
-                  <Label htmlFor="resume-upload" className="font-semibold">Upload your Resume</Label>
-                  <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} />
-                   <p className="text-sm text-muted-foreground pt-1">Please upload a PDF file (max 5MB).</p>
-                </div>
+                 <div 
+                    className={`flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors
+                      ${isDragging ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/50'}`
+                    }
+                    onDragEnter={handleDragEnter}
+                    onDragOver={handleDragEnter}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <FileUp className={`w-10 h-10 mb-4 text-muted-foreground transition-colors ${isDragging ? 'text-primary' : ''}`} />
+                    <p className="mb-2 text-sm text-foreground"><span className="font-semibold">Klik untuk mengunggah</span> atau seret dan lepas</p>
+                    <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+                    <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
+                 </div>
+                 {file && <p className="text-sm text-center text-muted-foreground pt-1">File terpilih: {file.name}</p>}
+
                 <Button type="submit" className="w-full" size="lg" disabled={!file || isLoading}>
                     {isLoading ? (
                         <>
-                            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyzing...
+                            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Menganalisis...
                         </>
                     ) : (
                         <>
-                            Analyze Resume
+                            Analisis CV
                         </>
                     )}
                 </Button>
@@ -115,12 +152,14 @@ export default function Home() {
           </Card>
 
 
-        <div ref={resultsRef} className="scroll-mt-12">
+        <div ref={resultsRef} className="scroll-mt-12 space-y-8">
+            {analysis && <div className="border-b" />}
+            
             {analysis && !isLoading && analysisSections && analysisSections.length > 0 && (
-              <div className="space-y-8">
+              <div className="space-y-8 animate-fade-in">
                 <div className="text-center">
-                    <h2 className="text-3xl font-bold tracking-tight">Analysis Report</h2>
-                    <p className="text-muted-foreground">Here is the breakdown of your resume.</p>
+                    <h2 className="text-3xl font-bold tracking-tight">Laporan Analisis</h2>
+                    <p className="text-muted-foreground">Berikut adalah rincian dari resume Anda.</p>
                 </div>
                 <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
                     {analysisSections.map((section, index) => (
@@ -132,13 +171,13 @@ export default function Home() {
                         <div className="space-y-6">
                             {section.analysis && (
                             <div className="space-y-2">
-                                <h4 className="font-semibold text-muted-foreground text-base">Analysis</h4>
+                                <h4 className="font-semibold text-muted-foreground text-base">Analisis</h4>
                                 <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
                             </div>
                             )}
-                            {section.actionPoint && section.actionPoint !== "No improvement needed" && (
+                            {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
                             <div className="space-y-2">
-                                <h4 className="font-semibold text-muted-foreground text-base">Action Point</h4>
+                                <h4 className="font-semibold text-muted-foreground text-base">Poin Tindakan</h4>
                                 <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.actionPoint}</p>
                             </div>
                             )}
@@ -154,11 +193,11 @@ export default function Home() {
                 <Card>
                     <CardHeader className="items-center text-center">
                         <AlertTriangle className="h-10 w-10 text-destructive" />
-                        <CardTitle className="text-2xl font-bold">Analysis Failed</CardTitle>
+                        <CardTitle className="text-2xl font-bold">Analisis Gagal</CardTitle>
                     </CardHeader>
                     <CardContent className="p-8 pt-0 text-center space-y-4">
                         <p className="text-muted-foreground">
-                        We're sorry, but the AI was unable to analyze your resume. This can sometimes happen with complex PDF layouts or unsupported formats. Please try a different resume or check if the PDF is text-selectable.
+                        Maaf, AI tidak dapat menganalisis resume Anda. Ini terkadang terjadi pada layout PDF yang kompleks atau format yang tidak didukung. Silakan coba resume lain atau periksa apakah teks dalam PDF dapat dipilih.
                         </p>
                     </CardContent>
                 </Card>

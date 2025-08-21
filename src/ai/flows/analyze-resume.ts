@@ -41,30 +41,30 @@ const prompt = ai.definePrompt({
   name: 'analyzeResumePrompt',
   input: {schema: AnalyzeResumeInputSchema},
   output: {schema: AnalyzeResumeOutputSchema},
-  prompt: `You are a professional resume expert.
-Analyze the provided CV and return the result in JSON format.
-For each section, provide:
-1. title: The name of the section
-2. analysis: A brief evaluation (1-2 sentences). This can be appreciative if it's already good.
-3. actionPoint: A clear, practical suggestion with an example for improvement. If no improvement is needed, write "No improvement needed".
+  prompt: `Anda adalah seorang ahli resume profesional.
+Analisis CV yang diberikan dan kembalikan hasilnya dalam format JSON. Semua respons harus dalam Bahasa Indonesia.
+Untuk setiap bagian, berikan:
+1. title: Nama bagian
+2. analysis: Evaluasi singkat (1-2 kalimat). Ini bisa bersifat apresiatif jika sudah baik.
+3. actionPoint: Saran praktis yang jelas dengan contoh untuk perbaikan. Jika tidak perlu perbaikan, tulis "Tidak perlu perbaikan".
 
-Sections to analyze:
+Bagian yang akan dianalisis:
 
-1.  General Impression
-2.  Contact Information
-3.  Skills & Keywords
-4.  Professional Summary
-5.  Work Experience
-6.  Achievements / Impact
-7.  Education
-8.  Language & Writing Quality
-9.  Customization / Relevance
-10. Recommendations
+1.  Kesan Umum
+2.  Informasi Kontak
+3.  Keterampilan & Kata Kunci
+4.  Ringkasan Profesional
+5.  Pengalaman Kerja
+6.  Prestasi / Dampak
+7.  Pendidikan
+8.  Kualitas Bahasa & Penulisan
+9.  Kustomisasi / Relevansi
+10. Rekomendasi
 
-If a section is already strong, acknowledge it positively instead of looking for unnecessary criticism.
-Ensure all output is concise, clear, and directly actionable.
+Jika suatu bagian sudah kuat, akuilah secara positif alih-alih mencari kritik yang tidak perlu.
+Pastikan semua output ringkas, jelas, dan dapat ditindaklanjuti secara langsung.
 
-Here is the CV to analyze:
+Berikut adalah CV yang akan dianalisis:
 {{media url=resumeDataUri}}`,
 });
 
