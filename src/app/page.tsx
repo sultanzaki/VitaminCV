@@ -28,63 +28,60 @@ const jobFacts = [
   "The average length of a job search is about 5 months.",
 ];
 
-
 const cleanText = (text: string) => {
   return text.replace(/[:*]/g, '').trim();
 }
 
 const parseAnalysis = (report: string): ParsedSection[] => {
-    // Split by lines, then process to find sections
-    const lines = report.split('\n').filter(line => line.trim() !== '');
     const sections: ParsedSection[] = [];
-    let currentSection: ParsedSection | null = null;
-    let currentPart: 'analysis' | 'actionPoint' | 'whyImportant' | null = null;
+    // Split the report by section titles (e.g., "1. Overall Impression")
+    const reportSections = report.split(/\n(?=\d+\.\s)/).filter(s => s.trim());
 
-    for (const line of lines) {
-        const lowerLine = line.toLowerCase();
+    for (const sectionText of reportSections) {
+        const lines = sectionText.split('\n').map(line => line.trim()).filter(line => line);
+        if (lines.length === 0) continue;
+
+        const titleMatch = lines[0].match(/^\d+\.\s+(.*)/);
+        const title = titleMatch ? cleanText(titleMatch[1]) : 'Untitled Section';
         
-        // Match section titles like "1. Overall Impression"
-        const titleMatch = line.match(/^\d+\.\s+(.*)/);
-        if (titleMatch) {
-            if (currentSection) {
-                sections.push(currentSection);
+        const section: ParsedSection = {
+            title,
+            analysis: '',
+            actionPoint: '',
+            whyImportant: '',
+        };
+
+        let currentPart: 'analysis' | 'actionPoint' | 'whyImportant' | null = null;
+
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i];
+            const lowerLine = line.toLowerCase();
+
+            if (lowerLine.startsWith('analysis')) {
+                currentPart = 'analysis';
+                section.analysis += cleanText(line.substring('analysis'.length)) + ' ';
+            } else if (lowerLine.startsWith('action point')) {
+                currentPart = 'actionPoint';
+                section.actionPoint += cleanText(line.substring('action point'.length)) + ' ';
+            } else if (lowerLine.startsWith('why it’s important for you') || lowerLine.startsWith('why it\'s important')) {
+                currentPart = 'whyImportant';
+                const prefix = lowerLine.startsWith('why it’s important for you') ? 'why it’s important for you' : 'why it\'s important';
+                section.whyImportant += cleanText(line.substring(prefix.length)) + ' ';
+            } else if (currentPart) {
+                section[currentPart] += cleanText(line) + ' ';
             }
-            currentSection = {
-                title: cleanText(titleMatch[1]),
-                analysis: '',
-                actionPoint: '',
-                whyImportant: '',
-            };
-            currentPart = null; // Reset part
-            continue;
         }
+        
+        section.analysis = section.analysis.trim();
+        section.actionPoint = section.actionPoint.trim();
+        section.whyImportant = section.whyImportant.trim();
 
-        if (!currentSection) continue;
-
-        if (lowerLine.startsWith('analysis')) {
-            currentPart = 'analysis';
-            currentSection.analysis += cleanText(line.substring('analysis'.length)) + ' ';
-        } else if (lowerLine.startsWith('action point')) {
-            currentPart = 'actionPoint';
-            currentSection.actionPoint += cleanText(line.substring('action point'.length)) + ' ';
-        } else if (lowerLine.startsWith('why it’s important for you')) {
-            currentPart = 'whyImportant';
-            currentSection.whyImportant += cleanText(line.substring('why it’s important for you'.length)) + ' ';
-        } else if (currentPart) {
-            currentSection[currentPart] += cleanText(line) + ' ';
+        if (section.analysis || section.actionPoint || section.whyImportant) {
+            sections.push(section);
         }
-    }
-    if (currentSection) {
-        sections.push(currentSection);
     }
     
-    // Trim all the collected parts
-    return sections.map(s => ({
-        title: s.title.trim(),
-        analysis: s.analysis.trim(),
-        actionPoint: s.actionPoint.trim(),
-        whyImportant: s.whyImportant.trim(),
-    })).filter(s => s.title && (s.analysis || s.actionPoint || s.whyImportant));
+    return sections;
 };
 
 export default function Home() {
@@ -133,6 +130,7 @@ export default function Home() {
     setIsLoading(true);
     setError(null);
     setAnalysis(null);
+    setParsedAnalysis([]);
 
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -173,77 +171,77 @@ export default function Home() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4 font-body">
-      <div className="w-full max-w-4xl mx-auto my-12 space-y-6">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4 font-sans dark:bg-gray-900">
+      <div className="w-full max-w-4xl mx-auto my-12 space-y-8">
 
-        {!isLoading && !analysis && (
+        {!analysis && !isLoading && (
            <div className="text-center space-y-4">
-             <div className="inline-block bg-primary/10 p-3 rounded-lg">
-                <Briefcase className="h-10 w-10 text-primary" />
+             <div className="inline-block bg-slate-100 p-4 rounded-xl">
+                <Briefcase className="h-10 w-10 text-slate-700" />
              </div>
-             <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">ResumeSage AI</h1>
-             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-               Upload your resume to get instant, AI-powered feedback. We'll help you optimize it to land your dream job.
+             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-gray-800 dark:text-white">ResumeSage AI</h1>
+             <p className="text-gray-600 dark:text-gray-300 text-lg max-w-2xl mx-auto">
+               Upload your resume to get instant, AI-powered feedback. We&apos;ll help you optimize it to land your dream job.
              </p>
            </div>
         )}
 
         {isLoading && (
-          <div className="text-center space-y-4 flex flex-col items-center">
-            <Loader2 className="h-12 w-12 text-primary animate-spin" />
-             <h2 className="text-2xl font-semibold tracking-tight">Analyzing your resume...</h2>
-             <p className="text-muted-foreground max-w-md mx-auto">Our AI is working its magic. This might take a moment.</p>
-             <Card className="mt-8 w-full max-w-md animate-fade-in">
+          <div className="text-center space-y-6 flex flex-col items-center">
+            <Loader2 className="h-14 w-14 text-slate-700 animate-spin" />
+             <h2 className="text-3xl font-semibold tracking-tight">Analyzing your resume...</h2>
+             <p className="text-gray-500 max-w-md mx-auto">Our AI is working its magic. This might take a moment.</p>
+             <Card className="mt-8 w-full max-w-md animate-fade-in bg-white dark:bg-gray-800 shadow-md">
                 <CardHeader>
-                    <CardTitle className="text-base font-medium text-muted-foreground">Job Seeking Fact</CardTitle>
+                    <CardTitle className="text-md font-medium text-gray-500 dark:text-gray-400">Job Seeking Fact</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-foreground text-center text-base">{currentFact}</p>
+                    <p className="text-gray-700 dark:text-gray-200 text-center text-lg">{currentFact}</p>
                 </CardContent>
              </Card>
           </div>
         )}
 
-        {!isLoading && analysis && parsedAnalysis.length > 0 && (
-          <Card className="border-0 md:border shadow-none md:shadow-sm">
-            <CardHeader>
+        {analysis && !isLoading && parsedAnalysis.length > 0 && (
+          <Card className="bg-white dark:bg-gray-800 shadow-lg border-gray-200 dark:border-gray-700 rounded-2xl">
+            <CardHeader className="p-8">
               <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-                <div className="space-y-1">
-                  <CardTitle className="text-2xl md:text-3xl">Your Analysis Report</CardTitle>
-                  <CardDescription>
-                    Here is a detailed breakdown of your resume's strengths and weaknesses.
+                <div className="space-y-2">
+                  <CardTitle className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white">Your Analysis Report</CardTitle>
+                  <CardDescription className="text-gray-500 dark:text-gray-400 text-base">
+                    Here is a detailed breakdown of your resume&apos;s strengths and weaknesses.
                   </CardDescription>
                 </div>
-                <Button variant="outline" onClick={handleReset}>
+                <Button variant="outline" onClick={handleReset} className="dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
                   <ArrowLeft className="mr-2 h-4 w-4" />Analyze Another
                 </Button>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-8 pt-0">
               <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
                 {parsedAnalysis.map((section, index) => (
-                  <AccordionItem value={`item-${index}`} key={index}>
-                    <AccordionTrigger className="text-left hover:no-underline text-lg font-semibold">
+                  <AccordionItem value={`item-${index}`} key={index} className="border-b dark:border-gray-700">
+                    <AccordionTrigger className="text-left hover:no-underline text-xl font-semibold text-gray-700 dark:text-gray-200">
                       {section.title}
                     </AccordionTrigger>
-                    <AccordionContent className="pt-2">
+                    <AccordionContent className="pt-4 pb-6">
                       <div className="space-y-6">
                         {section.analysis && (
                            <div className="space-y-2">
-                            <h4 className="font-semibold text-foreground text-md">Analysis</h4>
-                            <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">{section.analysis}</p>
+                            <h4 className="font-semibold text-gray-800 dark:text-white text-lg">Analysis</h4>
+                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
                           </div>
                         )}
                         {section.actionPoint && (
                           <div className="space-y-2">
-                            <h4 className="font-semibold text-foreground text-md">Action Point</h4>
-                            <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">{section.actionPoint}</p>
+                            <h4 className="font-semibold text-gray-800 dark:text-white text-lg">Action Point</h4>
+                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-base">{section.actionPoint}</p>
                           </div>
                         )}
                         {section.whyImportant && (
                           <div className="space-y-2">
-                            <h4 className="font-semibold text-foreground text-md">Why It’s Important</h4>
-                            <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">{section.whyImportant}</p>
+                            <h4 className="font-semibold text-gray-800 dark:text-white text-lg">Why It’s Important</h4>
+                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-base">{section.whyImportant}</p>
                           </div>
                         )}
                       </div>
@@ -254,25 +252,46 @@ export default function Home() {
             </CardContent>
           </Card>
         )}
+        
+        {analysis && !isLoading && parsedAnalysis.length === 0 && (
+            <Card className="bg-white dark:bg-gray-800 shadow-lg border-gray-200 dark:border-gray-700 rounded-2xl">
+                <CardHeader className="p-8">
+                    <AlertTriangle className="h-10 w-10 text-destructive mx-auto" />
+                    <CardTitle className="text-2xl text-center font-bold text-gray-800 dark:text-white">Parsing Error</CardTitle>
+                </CardHeader>
+                <CardContent className="p-8 pt-0 text-center space-y-4">
+                    <p className="text-gray-600 dark:text-gray-300">
+                        We couldn&apos;t automatically parse the analysis report from the AI. You can view the raw report below.
+                    </p>
+                    <div className="p-4 bg-gray-50 dark:bg-gray-900 rounded-md text-left text-sm whitespace-pre-wrap overflow-x-auto">
+                        {analysis.analysisReport}
+                    </div>
+                     <Button variant="outline" onClick={handleReset} className="dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
+                        <ArrowLeft className="mr-2 h-4 w-4" />Try Again
+                    </Button>
+                </CardContent>
+            </Card>
+        )}
 
-        {!isLoading && !analysis && (
-          <Card className="w-full max-w-lg mx-auto border-0 md:border shadow-none md:shadow-sm">
-            <CardContent className="pt-6">
+
+        {!analysis && !isLoading && (
+          <Card className="w-full max-w-lg mx-auto bg-white dark:bg-gray-800 shadow-lg rounded-2xl border-gray-200 dark:border-gray-700">
+            <CardContent className="p-8">
               {error && (
-                <Alert variant="destructive" className="mb-4">
+                <Alert variant="destructive" className="mb-6">
                   <AlertTriangle className="h-4 w-4" />
                   <AlertTitle>Upload Error</AlertTitle>
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid w-full items-center gap-1.5">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid w-full items-center gap-2">
                   <Label htmlFor="resume-upload" className="sr-only">PDF Document</Label>
-                  <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} />
-                   <p className="text-xs text-muted-foreground pt-1">Please upload a PDF file (max 5MB).</p>
+                  <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="file:text-slate-600 dark:file:text-slate-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                   <p className="text-sm text-gray-500 dark:text-gray-400 pt-1">Please upload a PDF file (max 5MB).</p>
                 </div>
-                <Button type="submit" className="w-full" size="lg" disabled={!file || isLoading}>
-                  <Wand2 className="mr-2 h-4 w-4" /> Analyze Resume
+                <Button type="submit" className="w-full bg-slate-800 hover:bg-slate-900 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-slate-300" size="lg" disabled={!file || isLoading}>
+                  <Wand2 className="mr-2 h-5 w-5" /> Analyze Resume
                 </Button>
               </form>
             </CardContent>
