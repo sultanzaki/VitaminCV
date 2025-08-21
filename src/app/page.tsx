@@ -28,66 +28,9 @@ const jobFacts = [
   "The average length of a job search is about 5 months.",
 ];
 
-const cleanText = (text: string) => {
-  return text.replace(/[:*]/g, '').trim();
-}
-
-const parseAnalysis = (report: string): ParsedSection[] => {
-    const sections: ParsedSection[] = [];
-    // Split the report by section titles (e.g., "1. Overall Impression")
-    const reportSections = report.split(/\n(?=\d+\.\s)/).filter(s => s.trim());
-
-    for (const sectionText of reportSections) {
-        const lines = sectionText.split('\n').map(line => line.trim()).filter(line => line);
-        if (lines.length === 0) continue;
-
-        const titleMatch = lines[0].match(/^\d+\.\s+(.*)/);
-        const title = titleMatch ? cleanText(titleMatch[1]) : 'Untitled Section';
-        
-        const section: ParsedSection = {
-            title,
-            analysis: '',
-            actionPoint: '',
-            whyImportant: '',
-        };
-
-        let currentPart: 'analysis' | 'actionPoint' | 'whyImportant' | null = null;
-
-        for (let i = 1; i < lines.length; i++) {
-            const line = lines[i];
-            const lowerLine = line.toLowerCase();
-
-            if (lowerLine.startsWith('analysis')) {
-                currentPart = 'analysis';
-                section.analysis += cleanText(line.substring('analysis'.length)) + ' ';
-            } else if (lowerLine.startsWith('action point')) {
-                currentPart = 'actionPoint';
-                section.actionPoint += cleanText(line.substring('action point'.length)) + ' ';
-            } else if (lowerLine.startsWith('why it’s important for you') || lowerLine.startsWith('why it\'s important')) {
-                currentPart = 'whyImportant';
-                const prefix = lowerLine.startsWith('why it’s important for you') ? 'why it’s important for you' : 'why it\'s important';
-                section.whyImportant += cleanText(line.substring(prefix.length)) + ' ';
-            } else if (currentPart) {
-                section[currentPart] += cleanText(line) + ' ';
-            }
-        }
-        
-        section.analysis = section.analysis.trim();
-        section.actionPoint = section.actionPoint.trim();
-        section.whyImportant = section.whyImportant.trim();
-
-        if (section.analysis || section.actionPoint || section.whyImportant) {
-            sections.push(section);
-        }
-    }
-    
-    return sections;
-};
-
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
-  const [parsedAnalysis, setParsedAnalysis] = useState<ParsedSection[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentFact, setCurrentFact] = useState('');
@@ -130,7 +73,6 @@ export default function Home() {
     setIsLoading(true);
     setError(null);
     setAnalysis(null);
-    setParsedAnalysis([]);
 
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -139,9 +81,6 @@ export default function Home() {
         const resumeDataUri = reader.result as string;
         const result = await analyzeResume({ resumeDataUri });
         setAnalysis(result);
-        if (result.analysisReport) {
-          setParsedAnalysis(parseAnalysis(result.analysisReport));
-        }
       } catch (e) {
         if (e instanceof Error) {
           setError(`An error occurred during analysis: ${e.message}`);
@@ -161,7 +100,6 @@ export default function Home() {
   const handleReset = () => {
     setFile(null);
     setAnalysis(null);
-    setParsedAnalysis([]);
     setError(null);
     setIsLoading(false);
     const fileInput = document.getElementById('resume-upload') as HTMLInputElement;
@@ -169,6 +107,8 @@ export default function Home() {
         fileInput.value = "";
     }
   };
+  
+  const analysisSections = analysis?.analysisReport;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4 font-sans dark:bg-gray-900">
@@ -202,7 +142,7 @@ export default function Home() {
           </div>
         )}
 
-        {analysis && !isLoading && parsedAnalysis.length > 0 && (
+        {analysis && !isLoading && analysisSections && analysisSections.length > 0 && (
           <Card className="bg-white dark:bg-gray-800 shadow-lg border-gray-200 dark:border-gray-700 rounded-2xl">
             <CardHeader className="p-8">
               <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
@@ -219,7 +159,7 @@ export default function Home() {
             </CardHeader>
             <CardContent className="p-8 pt-0">
               <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-                {parsedAnalysis.map((section, index) => (
+                {analysisSections.map((section, index) => (
                   <AccordionItem value={`item-${index}`} key={index} className="border-b dark:border-gray-700">
                     <AccordionTrigger className="text-left hover:no-underline text-xl font-semibold text-gray-700 dark:text-gray-200">
                       {section.title}
@@ -253,19 +193,16 @@ export default function Home() {
           </Card>
         )}
         
-        {analysis && !isLoading && parsedAnalysis.length === 0 && (
-            <Card className="bg-white dark:bg-gray-800 shadow-lg border-gray-200 dark:border-gray-700 rounded-2xl">
-                <CardHeader className="p-8">
-                    <AlertTriangle className="h-10 w-10 text-destructive mx-auto" />
-                    <CardTitle className="text-2xl text-center font-bold text-gray-800 dark:text-white">Parsing Error</CardTitle>
+        {analysis && !isLoading && (!analysisSections || analysisSections.length === 0) && (
+             <Card className="bg-white dark:bg-gray-800 shadow-lg border-gray-200 dark:border-gray-700 rounded-2xl">
+                <CardHeader className="p-8 items-center text-center">
+                    <AlertTriangle className="h-10 w-10 text-destructive" />
+                    <CardTitle className="text-2xl font-bold text-gray-800 dark:text-white">Analysis Failed</CardTitle>
                 </CardHeader>
                 <CardContent className="p-8 pt-0 text-center space-y-4">
                     <p className="text-gray-600 dark:text-gray-300">
-                        We couldn&apos;t automatically parse the analysis report from the AI. You can view the raw report below.
+                       We're sorry, but the AI was unable to analyze your resume. This can sometimes happen with complex PDF layouts. Please try a different resume or check if the PDF is text-selectable.
                     </p>
-                    <div className="p-4 bg-gray-50 dark:bg-gray-900 rounded-md text-left text-sm whitespace-pre-wrap overflow-x-auto">
-                        {analysis.analysisReport}
-                    </div>
                      <Button variant="outline" onClick={handleReset} className="dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
                         <ArrowLeft className="mr-2 h-4 w-4" />Try Again
                     </Button>

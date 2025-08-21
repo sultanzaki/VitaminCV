@@ -20,10 +20,17 @@ const AnalyzeResumeInputSchema = z.object({
 });
 export type AnalyzeResumeInput = z.infer<typeof AnalyzeResumeInputSchema>;
 
+const SectionSchema = z.object({
+    title: z.string().describe("The title of the analysis section."),
+    analysis: z.string().describe("The analysis of this section."),
+    actionPoint: z.string().describe("The suggested action point for this section."),
+    whyImportant: z.string().describe("The explanation of why this section is important."),
+});
+
 const AnalyzeResumeOutputSchema = z.object({
   analysisReport: z
-    .string()
-    .describe('The AI-generated analysis report of the resume.'),
+    .array(SectionSchema)
+    .describe('The AI-generated analysis report of the resume, structured as an array of sections.'),
 });
 export type AnalyzeResumeOutput = z.infer<typeof AnalyzeResumeOutputSchema>;
 
@@ -37,11 +44,7 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeResumeOutputSchema},
   prompt: `You are a professional resume expert, skilled at providing actionable feedback on resumes.
 
-  Analyze the provided resume and provide feedback based on the following criteria. For each section, write in three parts:
-
-  1. Analysis
-  2. Action Point
-  3. Why It’s Important for You
+  Analyze the provided resume and provide feedback based on the following criteria. For each section, provide a title, analysis, action point, and why it's important. Return the entire analysis as a single JSON object that conforms to the output schema.
 
   Sections:
   1. Overall Impression
@@ -70,6 +73,9 @@ const analyzeResumeFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error("The AI model did not return a response.");
+    }
+    return output;
   }
 );
