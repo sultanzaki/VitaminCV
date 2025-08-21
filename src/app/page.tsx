@@ -3,11 +3,12 @@
 import { useState, type FormEvent, useEffect, useRef } from "react";
 import { analyzeResume, type AnalyzeResumeOutput } from "@/ai/flows/analyze-resume";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, CheckCircle, XCircle } from "lucide-react";
+import { Navbar } from "@/components/layout/navbar";
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
@@ -99,111 +100,119 @@ export default function Home() {
   const analysisSections = analysis?.analysisReport;
 
   return (
-    <main className="flex min-h-screen flex-col items-center bg-background p-4 md:p-12 font-sans animate-fade-in">
-      <div className="w-full max-w-3xl space-y-8">
+    <div className="flex min-h-screen flex-col bg-background font-sans">
+      <Navbar />
+      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-24 animate-fade-in">
+        <div className="w-full max-w-3xl space-y-8">
 
-        <div className="text-center space-y-2">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">CVku</h1>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Dapatkan umpan balik instan untuk CV Anda dengan kekuatan AI.
-            </p>
-        </div>
+          <div className="text-center space-y-2">
+              <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">CVku</h1>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                Dapatkan umpan balik instan untuk CV Anda dengan kekuatan AI.
+              </p>
+          </div>
 
-        <Card className="w-full shadow-none border">
-            <CardContent className="p-6 md:p-8">
-              {error && !isLoading && (
-                <Alert variant="destructive" className="mb-6">
-                  <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>Kesalahan Unggah</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-              <form onSubmit={handleSubmit} className="space-y-6">
-                 <div 
-                    className={`flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors
-                      ${isDragging ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/50'}`
-                    }
-                    onDragEnter={handleDragEnter}
-                    onDragOver={handleDragEnter}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <FileUp className={`w-10 h-10 mb-4 text-muted-foreground transition-colors ${isDragging ? 'text-primary' : ''}`} />
-                    <p className="mb-2 text-sm text-foreground"><span className="font-semibold">Klik untuk mengunggah</span> atau seret dan lepas</p>
-                    <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
-                    <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
-                 </div>
-                 {file && <p className="text-sm text-center text-muted-foreground pt-1">File terpilih: {file.name}</p>}
+          <Card className="w-full shadow-none border rounded-xl">
+              <CardContent className="p-6 md:p-8">
+                {error && !isLoading && (
+                  <Alert variant="destructive" className="mb-6">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Kesalahan Unggah</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
+                <form onSubmit={handleSubmit} className="space-y-6">
+                   <div 
+                      className={`relative flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors
+                        ${isDragging ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/50'}`
+                      }
+                      onDragEnter={handleDragEnter}
+                      onDragOver={handleDragEnter}
+                      onDragLeave={handleDragLeave}
+                      onDrop={handleDrop}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <FileUp className={`w-10 h-10 mb-4 text-muted-foreground transition-colors ${isDragging ? 'text-primary' : ''}`} />
+                      <p className="mb-2 text-sm text-foreground"><span className="font-semibold">Klik untuk mengunggah</span> atau seret dan lepas</p>
+                      <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+                      <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
+                   </div>
+                   {file && <p className="text-sm text-center text-muted-foreground pt-1">File terpilih: {file.name}</p>}
 
-                <Button type="submit" className="w-full" size="lg" disabled={!file || isLoading}>
-                    {isLoading ? (
-                        <>
-                            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Menganalisis...
-                        </>
-                    ) : (
-                        <>
-                            Analisis CV
-                        </>
-                    )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+                  <Button type="submit" className="w-full rounded-lg" size="lg" disabled={!file || isLoading}>
+                      {isLoading ? (
+                          <>
+                              <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Menganalisis...
+                          </>
+                      ) : (
+                          <>
+                              Analisis CV
+                          </>
+                      )}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
 
 
-        <div ref={resultsRef} className="scroll-mt-12 space-y-8">
-            {analysis && <div className="border-b" />}
-            
-            {analysis && !isLoading && analysisSections && analysisSections.length > 0 && (
-              <div className="space-y-8 animate-fade-in">
-                <div className="text-center">
-                    <h2 className="text-3xl font-bold tracking-tight">Laporan Analisis</h2>
-                    <p className="text-muted-foreground">Berikut adalah rincian dari resume Anda.</p>
+          <div ref={resultsRef} className="scroll-mt-12 space-y-8">
+              {analysis && <div className="border-b" />}
+              
+              {analysis && !isLoading && analysisSections && analysisSections.length > 0 && (
+                <div className="space-y-8 animate-fade-in">
+                  <div className="text-center">
+                      <h2 className="text-3xl font-bold tracking-tight">Laporan Analisis</h2>
+                      <p className="text-muted-foreground">Berikut adalah rincian dari resume Anda.</p>
+                  </div>
+                  <Accordion type="single" collapsible className="w-full rounded-xl border" defaultValue="item-0">
+                      {analysisSections.map((section, index) => (
+                      <AccordionItem value={`item-${index}`} key={index} className={index === analysisSections.length - 1 ? "border-b-0" : ""}>
+                          <AccordionTrigger className="text-left text-lg font-semibold text-foreground px-6 hover:no-underline">
+                              <div className="flex items-center gap-3">
+                                  {section.actionPoint === "Tidak perlu perbaikan" ? (
+                                    <CheckCircle className="h-5 w-5 text-green-500" />
+                                  ) : (
+                                    <XCircle className="h-5 w-5 text-destructive" />
+                                  )}
+                                  {section.title}
+                              </div>
+                          </AccordionTrigger>
+                          <AccordionContent className="pt-2 pb-6 px-6">
+                          <div className="space-y-4 border-l-2 border-primary/20 pl-6 ml-2.5">
+                              {section.analysis && (
+                              <div className="space-y-2">
+                                  <h4 className="font-semibold text-muted-foreground text-base">Analisis</h4>
+                                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
+                              </div>
+                              )}
+                              {section.actionPoint && (
+                              <div className="space-y-2">
+                                  <h4 className="font-semibold text-muted-foreground text-base">Poin Tindakan</h4>
+                                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.actionPoint}</p>
+                              </div>
+                              )}
+                          </div>
+                          </AccordionContent>
+                      </AccordionItem>
+                      ))}
+                  </Accordion>
                 </div>
-                <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-                    {analysisSections.map((section, index) => (
-                    <AccordionItem value={`item-${index}`} key={index}>
-                        <AccordionTrigger className="text-left text-lg font-semibold text-foreground">
-                        {section.title}
-                        </AccordionTrigger>
-                        <AccordionContent className="pt-4 pb-6">
-                        <div className="space-y-6">
-                            {section.analysis && (
-                            <div className="space-y-2">
-                                <h4 className="font-semibold text-muted-foreground text-base">Analisis</h4>
-                                <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
-                            </div>
-                            )}
-                            {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
-                            <div className="space-y-2">
-                                <h4 className="font-semibold text-muted-foreground text-base">Poin Tindakan</h4>
-                                <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.actionPoint}</p>
-                            </div>
-                            )}
-                        </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                    ))}
-                </Accordion>
-              </div>
-            )}
-            
-            {analysis && !isLoading && (!analysisSections || analysisSections.length === 0) && (
-                <Card>
-                    <CardHeader className="items-center text-center">
-                        <AlertTriangle className="h-10 w-10 text-destructive" />
-                        <CardTitle className="text-2xl font-bold">Analisis Gagal</CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-8 pt-0 text-center space-y-4">
-                        <p className="text-muted-foreground">
-                        Maaf, AI tidak dapat menganalisis resume Anda. Ini terkadang terjadi pada layout PDF yang kompleks atau format yang tidak didukung. Silakan coba resume lain atau periksa apakah teks dalam PDF dapat dipilih.
-                        </p>
-                    </CardContent>
-                </Card>
-            )}
+              )}
+              
+              {analysis && !isLoading && (!analysisSections || analysisSections.length === 0) && (
+                  <Card className="rounded-xl">
+                      <CardContent className="p-8 text-center space-y-4">
+                          <AlertTriangle className="h-10 w-10 text-destructive mx-auto" />
+                          <h2 className="text-2xl font-bold">Analisis Gagal</h2>
+                          <p className="text-muted-foreground">
+                          Maaf, AI tidak dapat menganalisis resume Anda. Ini terkadang terjadi pada layout PDF yang kompleks atau format yang tidak didukung. Silakan coba resume lain atau periksa apakah teks dalam PDF dapat dipilih.
+                          </p>
+                      </CardContent>
+                  </Card>
+              )}
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
