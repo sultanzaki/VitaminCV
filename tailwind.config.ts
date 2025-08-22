@@ -19,6 +19,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", ...fontFamily.sans],
+        heading: ["var(--font-heading)", ...fontFamily.sans],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -76,6 +77,10 @@ export default {
         lg: `var(--radius)`,
         md: `calc(var(--radius) - 2px)`,
         sm: "calc(var(--radius) - 4px)",
+      },
+      boxShadow: {
+        'retro': '5px 5px 0px 0px hsl(var(--border))',
+        'retro-sm': '3px 3px 0px 0px hsl(var(--border))',
       },
       keyframes: {
         'accordion-down': {

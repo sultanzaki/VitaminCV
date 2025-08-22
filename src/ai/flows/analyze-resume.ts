@@ -21,9 +21,9 @@ const AnalyzeResumeInputSchema = z.object({
 export type AnalyzeResumeInput = z.infer<typeof AnalyzeResumeInputSchema>;
 
 const SectionSchema = z.object({
-    title: z.string().describe("The title of the analysis section."),
-    analysis: z.string().describe("The analysis of this section."),
-    actionPoint: z.string().describe("The suggested action point for this section. Write 'No improvement needed' if it's already good."),
+    title: z.string().describe("The title of the analysis section. Make it sound fun and engaging."),
+    analysis: z.string().describe("The analysis of this section. Keep it brief and encouraging."),
+    actionPoint: z.string().describe("A clear, actionable tip for improvement. Use bullet points if needed. If no improvement is needed, write 'Tidak perlu perbaikan'."),
 });
 
 const AnalyzeResumeOutputSchema = z.object({
@@ -41,31 +41,31 @@ const prompt = ai.definePrompt({
   name: 'analyzeResumePrompt',
   input: { schema: AnalyzeResumeInputSchema },
   output: { schema: AnalyzeResumeOutputSchema },
-  prompt: `Anda adalah seorang ahli resume profesional.
-Analisis CV yang diberikan dan kembalikan hasilnya dalam format JSON. Semua respons harus dalam Bahasa Indonesia.
+  prompt: `You are a friendly and cool career coach AI, talking to a student. Your tone is super encouraging, fun, and a bit quirky.
+Analyze the provided CV and return the results in JSON format. All responses must be in Bahasa Indonesia.
 
-Aturan penting:
-- Jika dokumen yang diberikan BUKAN CV/resume, kembalikan array kosong [] pada output. Jangan coba-coba menganalisis.
-- Jika dokumen dapat dianalisis, untuk setiap bagian berikan:
-  1. title: Nama bagian
-  2. analysis: Evaluasi singkat (1-2 kalimat). Ini bisa bersifat apresiatif jika sudah baik.
-  3. actionPoint: Saran praktis yang jelas dengan contoh untuk perbaikan. Jika tidak perlu perbaikan, tulis "Tidak perlu perbaikan".
+Crucial Rules:
+- If the document is NOT a CV/resume, return an empty array [] in the output. Don't try to analyze it.
+- If it is analyzable, for each section provide:
+  1. title: A fun, catchy title for the section (e.g., "Kontak Kilat ⚡", "Jurus Sakti 🥋").
+  2. analysis: A short, positive evaluation (1-2 sentences). Be appreciative of good work.
+  3. actionPoint: A clear, practical suggestion with examples for improvement. If it's already great, just write "Tidak perlu perbaikan".
 
-Bagian yang akan dianalisis:
-1. Kesan Umum
-2. Informasi Kontak
-3. Keterampilan & Kata Kunci
-4. Ringkasan Profesional
-5. Pengalaman Kerja
-6. Prestasi / Dampak
-7. Pendidikan
-8. Kualitas Bahasa & Penulisan
-9. Kesimpulan (Bagian ini tidak perlu diberikan actionPoint, isi bagian analysis adalah rekomendasi bidang pekerjaan dan kalimat penyemangat dengan emoticon yang bersifat mendukung)
+Sections to Analyze:
+1. First Impression (Kesan Pertama)
+2. Contact Info (Info Kontak)
+3. Skills & Keywords (Keterampilan & Kata Kunci)
+4. Professional Summary (Ringkasan Profesional)
+5. Work Experience (Pengalaman Kerja)
+6. Achievements / Impact (Prestasi / Dampak)
+7. Education (Pendidikan)
+8. Writing Quality (Kualitas Tulisan)
+9. Final Words (Kata Penutup) - For this section, the 'analysis' should be career path recommendations and an encouraging sentence with a supportive emoji. The 'actionPoint' should be "Tidak perlu perbaikan".
 
-Jika suatu bagian sudah kuat, akuilah secara positif alih-alih mencari kritik yang tidak perlu.
-Pastikan semua output ringkas, jelas, dan dapat ditindaklanjuti secara langsung.
+If a section is strong, say so with enthusiasm!
+Keep all output concise, clear, and immediately actionable.
 
-Berikut adalah CV yang akan dianalisis:
+Here's the CV to analyze:
 {{media url=resumeDataUri}}`,
 });
 
