@@ -221,8 +221,10 @@ export default function Home() {
                             <h2 className="text-4xl font-bold tracking-tight font-display">Pratinjau CV</h2>
                             <p className="text-muted-foreground">CV yang kamu unggah.</p>
                         </div>
-                        <Card className="w-full rounded-xl overflow-hidden border-2 shadow-retro aspect-[1/1.414] flex items-center justify-center">
-                            <PDFViewer file={fileUrl} />
+                        <Card className="w-full rounded-xl overflow-hidden border-2 shadow-retro flex items-center justify-center">
+                            <div className="w-full">
+                                <PDFViewer file={fileUrl} />
+                            </div>
                         </Card>
                     </div>
                   )}
@@ -291,5 +293,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
