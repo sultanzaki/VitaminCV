@@ -12,6 +12,7 @@ import { Navbar } from "@/components/layout/navbar";
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
+  const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -25,6 +26,18 @@ export default function Home() {
     }
   }, [analysis]);
   
+  useEffect(() => {
+    if (file) {
+        const url = URL.createObjectURL(file);
+        setFilePreviewUrl(url);
+
+        return () => {
+            URL.revokeObjectURL(url);
+            setFilePreviewUrl(null);
+        }
+    }
+  }, [file]);
+
   const handleFileSelect = (selectedFile: File | null) => {
     if (selectedFile) {
       if (selectedFile.size > 5 * 1024 * 1024) { // 5MB limit
@@ -134,15 +147,15 @@ export default function Home() {
                     >
                       <FileUp className={`w-10 h-10 mb-4 text-muted-foreground transition-colors ${isDragging ? 'text-primary' : ''}`} />
                       <p className="mb-2 text-sm text-foreground"><span className="font-semibold">Klik untuk mengunggah</span> atau seret dan lepas</p>
-                      <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+                      <p className="text-xs text-muted-foreground">PDF (Max. 5MB)</p>
                       <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
                    </div>
-                   {file && <p className="text-sm text-center text-muted-foreground pt-1">File terpilih: {file.name}</p>}
+                   {file && <p className="text-sm text-center text-muted-foreground pt-1">File CV: {file.name}</p>}
 
                   <Button type="submit" className="w-full rounded-lg" size="lg" disabled={!file || isLoading}>
                       {isLoading ? (
                           <>
-                              <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Menganalisis...
+                              <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Sedang menganalisis...
                           </>
                       ) : (
                           <>
@@ -158,11 +171,23 @@ export default function Home() {
           <div ref={resultsRef} className="scroll-mt-12 space-y-8">
               {analysis && <div className="border-b" />}
               
+              {analysis && !isLoading && filePreviewUrl && (
+                <div className="space-y-8 animate-fade-in">
+                    <div className="text-center">
+                        <h2 className="text-3xl font-bold tracking-tight">Pratinjau CV</h2>
+                        <p className="text-muted-foreground">Ini adalah CV yang Anda unggah.</p>
+                    </div>
+                    <Card className="w-full h-[500px] md:h-[700px] rounded-xl overflow-hidden">
+                        <iframe src={filePreviewUrl} className="w-full h-full" title="Pratinjau CV"></iframe>
+                    </Card>
+                </div>
+              )}
+              
               {analysis && !isLoading && analysisSections && analysisSections.length > 0 && (
                 <div className="space-y-8 animate-fade-in">
                   <div className="text-center">
-                      <h2 className="text-3xl font-bold tracking-tight">Laporan Analisis</h2>
-                      <p className="text-muted-foreground">Berikut adalah rincian dari resume Anda.</p>
+                      <h2 className="text-3xl font-bold tracking-tight">Laporan Analisis CV</h2>
+                      <p className="text-muted-foreground">Berikut adalah rincian dari CV Anda.</p>
                   </div>
                   <Accordion type="single" collapsible className="w-full rounded-xl border" defaultValue="item-0">
                       {analysisSections.map((section, index) => (
@@ -185,11 +210,13 @@ export default function Home() {
                                   <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
                               </div>
                               )}
-                              {section.actionPoint && (
-                              <div className="space-y-2">
-                                  <h4 className="font-semibold text-muted-foreground text-base">Poin Tindakan</h4>
-                                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.actionPoint}</p>
-                              </div>
+                              {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
+                                <div className="space-y-2">
+                                  <h4 className="font-semibold text-muted-foreground text-base">Rekomendasi Perbaikan</h4>
+                                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
+                                    {section.actionPoint}
+                                  </p>
+                                </div>
                               )}
                           </div>
                           </AccordionContent>

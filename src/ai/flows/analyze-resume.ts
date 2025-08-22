@@ -39,27 +39,28 @@ export async function analyzeResume(input: AnalyzeResumeInput): Promise<AnalyzeR
 
 const prompt = ai.definePrompt({
   name: 'analyzeResumePrompt',
-  input: {schema: AnalyzeResumeInputSchema},
-  output: {schema: AnalyzeResumeOutputSchema},
+  input: { schema: AnalyzeResumeInputSchema },
+  output: { schema: AnalyzeResumeOutputSchema },
   prompt: `Anda adalah seorang ahli resume profesional.
 Analisis CV yang diberikan dan kembalikan hasilnya dalam format JSON. Semua respons harus dalam Bahasa Indonesia.
-Untuk setiap bagian, berikan:
-1. title: Nama bagian
-2. analysis: Evaluasi singkat (1-2 kalimat). Ini bisa bersifat apresiatif jika sudah baik.
-3. actionPoint: Saran praktis yang jelas dengan contoh untuk perbaikan. Jika tidak perlu perbaikan, tulis "Tidak perlu perbaikan".
+
+Aturan penting:
+- Jika dokumen yang diberikan BUKAN CV/resume, kembalikan array kosong [] pada output. Jangan coba-coba menganalisis.
+- Jika dokumen dapat dianalisis, untuk setiap bagian berikan:
+  1. title: Nama bagian
+  2. analysis: Evaluasi singkat (1-2 kalimat). Ini bisa bersifat apresiatif jika sudah baik.
+  3. actionPoint: Saran praktis yang jelas dengan contoh untuk perbaikan. Jika tidak perlu perbaikan, tulis "Tidak perlu perbaikan".
 
 Bagian yang akan dianalisis:
-
-1.  Kesan Umum
-2.  Informasi Kontak
-3.  Keterampilan & Kata Kunci
-4.  Ringkasan Profesional
-5.  Pengalaman Kerja
-6.  Prestasi / Dampak
-7.  Pendidikan
-8.  Kualitas Bahasa & Penulisan
-9.  Kustomisasi / Relevansi
-10. Rekomendasi
+1. Kesan Umum
+2. Informasi Kontak
+3. Keterampilan & Kata Kunci
+4. Ringkasan Profesional
+5. Pengalaman Kerja
+6. Prestasi / Dampak
+7. Pendidikan
+8. Kualitas Bahasa & Penulisan
+9. Kesimpulan (Bagian ini tidak perlu diberikan actionPoint, isi bagian analysis adalah rekomendasi bidang pekerjaan dan kalimat penyemangat dengan emoticon yang bersifat mendukung)
 
 Jika suatu bagian sudah kuat, akuilah secara positif alih-alih mencari kritik yang tidak perlu.
 Pastikan semua output ringkas, jelas, dan dapat ditindaklanjuti secara langsung.
@@ -67,6 +68,7 @@ Pastikan semua output ringkas, jelas, dan dapat ditindaklanjuti secara langsung.
 Berikut adalah CV yang akan dianalisis:
 {{media url=resumeDataUri}}`,
 });
+
 
 const analyzeResumeFlow = ai.defineFlow(
   {
