@@ -12,6 +12,7 @@ import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
 import { cn } from "@/lib/utils";
+import { Footer } from "@/components/layout/footer";
 
 const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   ssr: false,
@@ -54,17 +55,20 @@ export default function Home() {
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const resultsRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Refs for scrolling
+  const uploadRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const analysisRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (analysis && resultsRef.current) {
-      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (analysis && analysisRef.current) {
+      analysisRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [analysis]);
   
   useEffect(() => {
-    // Clean up the object URL when the component unmounts or file changes
     return () => {
       if (fileUrl) {
         URL.revokeObjectURL(fileUrl);
@@ -152,12 +156,21 @@ export default function Home() {
         setIsLoading(false);
     }
   };
+
+  const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
+    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   
   const analysisSections = analysis?.analysisReport;
 
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
-      <Navbar />
+      <Navbar 
+        onUploadClick={() => scrollToSection(uploadRef)}
+        onPreviewClick={() => scrollToSection(previewRef)}
+        onAnalysisClick={() => scrollToSection(analysisRef)}
+        showLinks={!!file}
+      />
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-28 md:pt-32 animate-fade-in">
         <div className="w-full max-w-6xl space-y-12">
           <div className="text-center space-y-4">
@@ -167,56 +180,58 @@ export default function Home() {
               </p>
           </div>
 
-          <Card className="w-full shadow-retro border-2 rounded-xl max-w-2xl mx-auto">
-              <CardContent className="p-6 md:p-8 pt-6">
-                {error && !isLoading && (
-                  <Alert variant="destructive" className="mb-6 border-2 shadow-retro-sm">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Waduh, Error!</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
-                )}
-                <form onSubmit={handleSubmit} className="space-y-6">
-                   <div 
-                      className={`relative flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors
-                        ${isDragging ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/50'}`
-                      }
-                      onDragEnter={handleDragEnter}
-                      onDragOver={handleDragEnter}
-                      onDragLeave={handleDragLeave}
-                      onDrop={handleDrop}
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <FileUp className={`w-12 h-12 mb-4 text-muted-foreground transition-colors ${isDragging ? 'text-primary' : ''}`} />
-                      <p className="mb-2 text-lg font-semibold text-foreground">Klik atau <span className="text-primary">Seret File</span> ke Sini</p>
-                      <p className="text-xs text-muted-foreground">Hanya PDF, Maksimal 5MB</p>
-                      <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
-                   </div>
-                   {file && <p className="text-sm text-center text-muted-foreground pt-1">Nama File: {file.name}</p>}
+          <div ref={uploadRef} className="scroll-mt-24">
+            <Card className="w-full shadow-retro border-2 rounded-xl max-w-2xl mx-auto">
+                <CardContent className="p-6 md:p-8 pt-6">
+                  {error && !isLoading && (
+                    <Alert variant="destructive" className="mb-6 border-2 shadow-retro-sm">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertTitle>Waduh, Error!</AlertTitle>
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  )}
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                     <div 
+                        className={`relative flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors
+                          ${isDragging ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/50'}`
+                        }
+                        onDragEnter={handleDragEnter}
+                        onDragOver={handleDragEnter}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <FileUp className={`w-12 h-12 mb-4 text-muted-foreground transition-colors ${isDragging ? 'text-primary' : ''}`} />
+                        <p className="mb-2 text-lg font-semibold text-foreground">Klik atau <span className="text-primary">Seret File</span> ke Sini</p>
+                        <p className="text-xs text-muted-foreground">Hanya PDF, Maksimal 5MB</p>
+                        <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
+                     </div>
+                     {file && <p className="text-sm text-center text-muted-foreground pt-1">Nama File: {file.name}</p>}
 
-                  <Button type="submit" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" size="lg" disabled={!file || isLoading}>
-                      {isLoading ? (
-                          <>
-                              <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Menganalisis...
-                          </>
-                      ) : (
-                          <>
-                              <Sparkles className="mr-2 h-5 w-5" /> Analisis CV-ku!
-                          </>
-                      )}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
+                    <Button type="submit" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" size="lg" disabled={!file || isLoading}>
+                        {isLoading ? (
+                            <>
+                                <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Menganalisis...
+                            </>
+                        ) : (
+                            <>
+                                <Sparkles className="mr-2 h-5 w-5" /> Analisis CV-ku!
+                            </>
+                        )}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </div>
 
           {analysis && <div className="border-b-2" />}
           
-          <div ref={resultsRef} className="scroll-mt-24 space-y-8">
+          <div className="space-y-8">
               {analysis && !isLoading && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 animate-fade-in">
                   
                   {fileUrl && (
-                    <div className="space-y-6 lg:order-last">
+                    <div ref={previewRef} className="space-y-6 lg:order-last scroll-mt-24">
                         <div className="text-center">
                             <h2 className="text-4xl font-bold tracking-tight font-display">Pratinjau CV</h2>
                             <p className="text-muted-foreground">CV yang kamu unggah.</p>
@@ -230,7 +245,7 @@ export default function Home() {
                   )}
                   
                   {analysisSections && analysisSections.length > 0 && (
-                    <div className="space-y-6">
+                    <div ref={analysisRef} className="space-y-6 scroll-mt-24">
                       <div className="text-center space-y-4">
                           <div>
                             <h2 className="text-4xl font-bold tracking-tight font-display">Laporan Analisis</h2>
@@ -290,6 +305,7 @@ export default function Home() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
