@@ -33,8 +33,9 @@ export default function Home() {
 
         return () => {
             URL.revokeObjectURL(url);
-            setFilePreviewUrl(null);
         }
+    } else {
+        setFilePreviewUrl(null);
     }
   }, [file]);
 
@@ -177,7 +178,7 @@ export default function Home() {
                         <h2 className="text-3xl font-bold tracking-tight">Pratinjau CV</h2>
                         <p className="text-muted-foreground">Ini adalah CV yang Anda unggah.</p>
                     </div>
-                    <Card className="w-full h-[500px] md:h-[700px] rounded-xl overflow-hidden">
+                    <Card className="w-full h-[500px] md:h-[700px] rounded-xl overflow-hidden border">
                         <iframe src={filePreviewUrl} className="w-full h-full" title="Pratinjau CV"></iframe>
                     </Card>
                 </div>
