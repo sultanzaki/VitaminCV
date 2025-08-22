@@ -21,12 +21,13 @@ const AnalyzeResumeInputSchema = z.object({
 export type AnalyzeResumeInput = z.infer<typeof AnalyzeResumeInputSchema>;
 
 const SectionSchema = z.object({
-    title: z.string().describe("The title of the analysis section. Make it sound fun and engaging."),
+    title: z.string().describe("The title of the analysis section"),
     analysis: z.string().describe("The analysis of this section. Keep it brief and encouraging."),
     actionPoint: z.string().describe("A clear, actionable tip for improvement. Use bullet points if needed. If no improvement is needed, write 'Tidak perlu perbaikan'."),
 });
 
 const AnalyzeResumeOutputSchema = z.object({
+  rating: z.number().min(1).max(5).describe("A rating of the resume quality from 1 to 5 stars, where 5 is best."),
   analysisReport: z
     .array(SectionSchema)
     .describe('The AI-generated analysis report of the resume, structured as an array of sections.'),
@@ -45,19 +46,22 @@ const prompt = ai.definePrompt({
 Analyze the provided CV and return the results in JSON format. All responses must be in Bahasa Indonesia.
 
 Crucial Rules:
-- If the document is NOT a CV/resume, return an empty array [] in the output. Don't try to analyze it.
+- First, provide an overall rating from 1 to 5 stars based on the resume's quality, where 5 is excellent.
+- If the document is NOT a CV/resume, return a rating of 1 and an empty array [] for the analysis report. Don't try to analyze it.
 - If it is analyzable, for each section provide:
-  1. title: A fun, catchy title for the section (e.g., "Kontak Kilat ⚡", "Jurus Sakti 🥋").
+  1. title: Section name
   2. analysis: A short, positive evaluation (1-2 sentences). Be appreciative of good work.
   3. actionPoint: A clear, practical suggestion with examples for improvement. If it's already great, just write "Tidak perlu perbaikan".
+- Remember: A good CV must be ATS-friendly (Applicant Tracking System friendly). You must always check whether the CV is ATS-compliant or not. If it’s not, provide concrete suggestions to fix it (e.g., avoid tables/graphics, use bullet points, keep formatting simple, add relevant keywords from job descriptions).
+- All feedback and suggestions should always consider ATS compliance. Even if a section is already strong, highlight its ATS strengths.
 
 Sections to Analyze:
-1. First Impression (Kesan Pertama)
+1. First Impression (Kesan Pertama) - For this section, make the title is a fun and catchy (eg. Kesan Pertama: Wow!, Kesan Pertama: Keren Banget, Kesan Pertama: Mantap!)
 2. Contact Info (Info Kontak)
-3. Skills & Keywords (Keterampilan & Kata Kunci)
+3. Skills & Keywords (Keterampilan)
 4. Professional Summary (Ringkasan Profesional)
 5. Work Experience (Pengalaman Kerja)
-6. Achievements / Impact (Prestasi / Dampak)
+6. Achievements / Impact (Prestasi)
 7. Education (Pendidikan)
 8. Writing Quality (Kualitas Tulisan)
 9. Final Words (Kata Penutup) - For this section, the 'analysis' should be career path recommendations and an encouraging sentence with a supportive emoji. The 'actionPoint' should be "Tidak perlu perbaikan".

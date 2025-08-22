@@ -10,11 +10,24 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
+import { StarIcon } from "@/components/ui/star-icon";
 
 const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   ssr: false,
   loading: () => <div className="w-full h-full flex justify-center items-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
 });
+
+const StarRating = ({ rating }: { rating: number }) => (
+  <div className="flex items-center justify-center gap-1">
+    {[...Array(5)].map((_, index) => (
+      <StarIcon
+        key={index}
+        className={`w-10 h-10 ${index < rating ? 'text-accent' : 'text-muted'}`}
+        isFilled={index < rating}
+      />
+    ))}
+  </div>
+);
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
@@ -108,7 +121,7 @@ export default function Home() {
         setAnalysis(result);
       } catch (e) {
         if (e instanceof Error) {
-          setError(`Terjadi kesalahan saat analisis: ${e.message}`);
+          setError(`Terjadi kesalahan saat analisis`);
         } else {
           setError("Terjadi kesalahan yang tidak diketahui saat analisis.");
         }
@@ -130,9 +143,9 @@ export default function Home() {
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-28 md:pt-32 animate-fade-in">
         <div className="w-full max-w-6xl space-y-12">
           <div className="text-center space-y-4">
-              <h1 className="text-5xl md:text-7xl font-heading tracking-tight text-foreground">Upgrade CV-mu, Sekarang!</h1>
+              <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground">Upgrade CV-mu, Sekarang!</h1>
               <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
-                Dapatkan feedback canggih dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat, mudah, dan gratis!
+                Dapatkan feedback dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat dan mudah!
               </p>
           </div>
 
@@ -161,7 +174,7 @@ export default function Home() {
                       <p className="text-xs text-muted-foreground">Hanya PDF, Maksimal 5MB</p>
                       <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
                    </div>
-                   {file && <p className="text-sm text-center text-muted-foreground pt-1">File Terpilih: {file.name}</p>}
+                   {file && <p className="text-sm text-center text-muted-foreground pt-1">Nama File: {file.name}</p>}
 
                   <Button type="submit" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" size="lg" disabled={!file || isLoading}>
                       {isLoading ? (
@@ -187,7 +200,7 @@ export default function Home() {
                   {fileUrl && (
                     <div className="space-y-6">
                         <div className="text-center">
-                            <h2 className="text-4xl font-heading tracking-tight">Pratinjau CV</h2>
+                            <h2 className="text-4xl font-bold tracking-tight">Pratinjau CV</h2>
                             <p className="text-muted-foreground">CV yang kamu unggah.</p>
                         </div>
                         <Card className="w-full rounded-xl overflow-hidden border-2 shadow-retro aspect-[1/1.414] flex items-center justify-center">
@@ -198,14 +211,18 @@ export default function Home() {
                   
                   {analysisSections && analysisSections.length > 0 && (
                     <div className="space-y-6">
-                      <div className="text-center">
-                          <h2 className="text-4xl font-heading tracking-tight">Laporan Analisis</h2>
-                          <p className="text-muted-foreground">Masukan dari AI untuk CV-mu.</p>
+                      <div className="text-center space-y-4">
+                          <div>
+                            <h2 className="text-4xl font-bold tracking-tight">Laporan Analisis</h2>
+                            <p className="text-muted-foreground">Masukan dari AI untuk CV-mu.</p>
+                          </div>
+                          {analysis.rating && <StarRating rating={analysis.rating} />}
                       </div>
+
                       <Accordion type="single" collapsible className="w-full rounded-xl border-2 shadow-retro bg-card" defaultValue="item-0">
                           {analysisSections.map((section, index) => (
                           <AccordionItem value={`item-${index}`} key={index} className={index === analysisSections.length - 1 ? "border-b-0" : "border-b-2"}>
-                              <AccordionTrigger className="text-left text-xl font-bold font-heading text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
+                              <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
                                   <div className="flex items-center gap-3">
                                       <Wand2 className="h-6 w-6 text-accent" />
                                       {section.title}
@@ -241,7 +258,7 @@ export default function Home() {
                   <Card className="rounded-xl border-2 shadow-retro max-w-3xl mx-auto">
                       <CardContent className="p-8 text-center space-y-4 pt-8">
                           <AlertTriangle className="h-10 w-10 text-destructive mx-auto" />
-                          <h2 className="text-3xl font-heading">Analisis Gagal</h2>
+                          <h2 className="text-3xl font-bold">Analisis Gagal</h2>
                           <p className="text-muted-foreground">
                             Maaf, AI tidak dapat menganalisis CV ini. Mungkin formatnya tidak biasa atau file-nya rusak. Coba unggah file PDF lain.
                           </p>
