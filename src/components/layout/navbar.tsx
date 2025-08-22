@@ -45,7 +45,7 @@ export function Navbar({ onUploadClick, onPreviewClick, onAnalysisClick, showLin
         <div className="md:hidden">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="border-2 shadow-retro-sm">
+              <Button variant="ghost" size="icon" className="border-2 shadow-retro-sm data-[state=open]:bg-accent data-[state=open]:text-accent-foreground">
                   <Menu className="h-6 w-6" />
                   <span className="sr-only">Open menu</span>
               </Button>
