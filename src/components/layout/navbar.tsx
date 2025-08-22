@@ -1,7 +1,12 @@
 import React from 'react';
 import { Menu, FileUp, FileSearch, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { cn } from '@/lib/utils';
 
 interface NavbarProps {
@@ -38,44 +43,33 @@ export function Navbar({ onUploadClick, onPreviewClick, onAnalysisClick, showLin
 
         {/* Mobile Menu */}
         <div className="md:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="border-2 shadow-retro-sm">
                   <Menu className="h-6 w-6" />
                   <span className="sr-only">Open menu</span>
               </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <div className="flex flex-col gap-4 pt-8">
-                <div className="text-2xl font-bold tracking-tight text-foreground font-display mb-4">
-                  Menu
-                </div>
-                <SheetClose asChild>
-                  <Button variant="ghost" onClick={onUploadClick} className="justify-start text-lg gap-3 p-4">
-                    <FileUp className="h-5 w-5" /> Upload File
-                  </Button>
-                </SheetClose>
-                 {showLinks && (
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem onClick={onUploadClick} className="text-base gap-2 p-2">
+                  <FileUp className="h-4 w-4" /> Upload File
+                </DropdownMenuItem>
+                {showLinks && (
                   <>
-                    <SheetClose asChild>
-                      <Button variant="ghost" onClick={onPreviewClick} className="justify-start text-lg gap-3 p-4">
-                        <FileSearch className="h-5 w-5" /> Preview
-                      </Button>
-                    </SheetClose>
-                    <SheetClose asChild>
-                      <Button variant="ghost" onClick={onAnalysisClick} className="justify-start text-lg gap-3 p-4">
-                        <Sparkles className="h-5 w-5" /> Analysis
-                      </Button>
-                    </SheetClose>
+                    <DropdownMenuItem onClick={onPreviewClick} className="text-base gap-2 p-2">
+                      <FileSearch className="h-4 w-4" /> Preview
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={onAnalysisClick} className="text-base gap-2 p-2">
+                      <Sparkles className="h-4 w-4" /> Analysis
+                    </DropdownMenuItem>
                   </>
-                 )}
-              </div>
-            </SheetContent>
-          </Sheet>
+                )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-
+        
         {/* Placeholder for desktop to maintain balance when links are hidden */}
-        <div className={cn("hidden md:flex", showLinks ? "w-0" : "w-[96px]")} />
+        <div className={cn("hidden md:flex", showLinks ? "w-0" : "w-[280px]")} />
       </nav>
     </header>
   );
