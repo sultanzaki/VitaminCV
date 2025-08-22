@@ -176,7 +176,7 @@ export default function Home() {
         onAnalysisClick={() => scrollToSection(analysisRef)}
         showLinks={!!file}
       />
-      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-28 md:pt-32 animate-fade-in">
+      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-28 md:pt-40 animate-fade-in">
         <div className="w-full max-w-6xl space-y-12">
           <div className="text-center space-y-4">
               <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
