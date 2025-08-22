@@ -14,7 +14,7 @@ import dynamic from 'next/dynamic';
 // Dynamically import the PDF viewer to prevent SSR issues
 const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   ssr: false,
-  loading: () => <Loader2 className="h-8 w-8 animate-spin text-muted-foreground my-8" />
+  loading: () => <div className="w-full h-96 flex justify-center items-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
 });
 
 
@@ -178,7 +178,7 @@ export default function Home() {
                         <h2 className="text-3xl font-bold tracking-tight">Pratinjau CV</h2>
                         <p className="text-muted-foreground">Ini adalah CV yang Anda unggah.</p>
                     </div>
-                    <Card className="w-full rounded-xl overflow-hidden border flex justify-center items-center">
+                    <Card className="w-full rounded-xl overflow-hidden border">
                         <PDFViewer file={file} />
                     </Card>
                 </div>
