@@ -9,10 +9,17 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FileUp, Loader2, AlertTriangle, CheckCircle, XCircle } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
+import dynamic from 'next/dynamic';
+
+// Dynamically import the PDF viewer to prevent SSR issues
+const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
+  ssr: false,
+  loading: () => <Loader2 className="h-8 w-8 animate-spin text-muted-foreground my-8" />
+});
+
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
-  const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -25,22 +32,15 @@ export default function Home() {
       resultsRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [analysis]);
-  
-  useEffect(() => {
-    if (file) {
-        const url = URL.createObjectURL(file);
-        setFilePreviewUrl(url);
 
-        return () => {
-            URL.revokeObjectURL(url);
-        }
-    } else {
-        setFilePreviewUrl(null);
-    }
-  }, [file]);
 
   const handleFileSelect = (selectedFile: File | null) => {
     if (selectedFile) {
+      if (selectedFile.type !== 'application/pdf') {
+        setError("Hanya file PDF yang diperbolehkan.");
+        setFile(null);
+        return;
+      }
       if (selectedFile.size > 5 * 1024 * 1024) { // 5MB limit
         setError("Ukuran file terlalu besar. Harap unggah file kurang dari 5MB.");
         setFile(null);
@@ -172,14 +172,14 @@ export default function Home() {
           <div ref={resultsRef} className="scroll-mt-12 space-y-8">
               {analysis && <div className="border-b" />}
               
-              {analysis && !isLoading && filePreviewUrl && (
+              {analysis && !isLoading && file && (
                 <div className="space-y-8 animate-fade-in">
                     <div className="text-center">
                         <h2 className="text-3xl font-bold tracking-tight">Pratinjau CV</h2>
                         <p className="text-muted-foreground">Ini adalah CV yang Anda unggah.</p>
                     </div>
-                    <Card className="w-full h-[500px] md:h-[700px] rounded-xl overflow-hidden border">
-                        <iframe src={filePreviewUrl} className="w-full h-full" title="Pratinjau CV"></iframe>
+                    <Card className="w-full rounded-xl overflow-hidden border flex justify-center items-center">
+                        <PDFViewer file={file} />
                     </Card>
                 </div>
               )}
