@@ -40,7 +40,7 @@ const RatingCard = ({ rating }: { rating: number }) => {
         <Card className={cn("shadow-retro border-2", ratingBg)}>
              <CardContent className={cn("p-4 text-center space-y-2 pt-4", ratingColor)}>
                 <StarRating rating={rating} />
-                <p className="font-bold text-2xl">{rating}/5}</p>
+                <p className="font-bold text-2xl">{rating}/5</p>
                 <p className="text-sm font-medium text-foreground/80">
                     {rating <= 2 ? "Butuh Banyak Peningkatan" : rating <= 4 ? "Sudah Bagus!" : "CV Keren Banget!"}
                 </p>
@@ -329,10 +329,10 @@ export default function Home() {
 
           {showResults && <div className="border-b-2" />}
           
-          <div className="space-y-8">
+          {showResults && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                 
-                {showResults && fileUrl && (
+                {fileUrl && (
                   <div className="space-y-6 lg:order-last">
                       <div className="text-center">
                           <h2 className="text-4xl font-bold tracking-tight font-display">Pratinjau CV</h2>
@@ -346,7 +346,7 @@ export default function Home() {
                   </div>
                 )}
                 
-                {isLoading && showResults && (
+                {isLoading && (
                   <div className="space-y-6">
                     <div className="text-center">
                       <h2 className="text-4xl font-bold tracking-tight font-display">Menganalisis...</h2>
@@ -416,7 +416,7 @@ export default function Home() {
                   </>
                 )}
               </div>
-          </div>
+          )}
             
            <div className="border-b-2" />
            
