@@ -20,7 +20,7 @@ const options = {
 };
 
 interface PDFViewerProps {
-  file: File;
+  file: string;
 }
 
 export default function PDFViewer({ file }: PDFViewerProps) {
