@@ -31,7 +31,8 @@ export async function GET() {
 
     } catch (error) {
         console.error('Admin stats error:', error);
-        return NextResponse.json({ error: 'Failed to retrieve admin statistics' }, { status: 500 });
+        const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+        return NextResponse.json({ error: `Failed to retrieve admin statistics: ${errorMessage}` }, { status: 500 });
     }
 }
 

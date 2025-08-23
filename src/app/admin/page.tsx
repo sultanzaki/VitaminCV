@@ -87,19 +87,20 @@ export default function AdminPage() {
                         fetch('/api/admin/vouchers')
                     ]);
 
-                    if (statsResponse.ok) {
-                        const statsData = await statsResponse.json();
-                        setStats(statsData);
-                    } else {
-                        throw new Error('Gagal memuat data statistik.');
+                    if (!statsResponse.ok) {
+                        const errorData = await statsResponse.json();
+                        throw new Error(`Gagal memuat data statistik: ${errorData.error || 'Status ' + statsResponse.status}`);
+                    }
+                     if (!vouchersResponse.ok) {
+                        const errorData = await vouchersResponse.json();
+                        throw new Error(`Gagal memuat data voucher: ${errorData.error || 'Status ' + vouchersResponse.status}`);
                     }
 
-                    if (vouchersResponse.ok) {
-                        const vouchersData = await vouchersResponse.json();
-                        setVouchers(vouchersData);
-                    } else {
-                        throw new Error('Gagal memuat data voucher.');
-                    }
+                    const statsData = await statsResponse.json();
+                    setStats(statsData);
+
+                    const vouchersData = await vouchersResponse.json();
+                    setVouchers(vouchersData);
 
                 } catch (err) {
                     if (err instanceof Error) {
@@ -243,7 +244,7 @@ export default function AdminPage() {
                                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
                             </div>
                         ) : dataError ? (
-                           <p className="text-center text-destructive">{dataError}</p>
+                           <p className="text-center text-destructive bg-destructive/10 p-4 rounded-lg">{dataError}</p>
                         ) : stats ? (
                             <>
                                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

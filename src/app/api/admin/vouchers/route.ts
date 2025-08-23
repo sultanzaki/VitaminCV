@@ -11,6 +11,9 @@ export async function GET() {
         return NextResponse.json(vouchers || []);
     } catch (error) {
         console.error('Failed to retrieve vouchers:', error);
-        return NextResponse.json({ error: 'Failed to retrieve vouchers' }, { status: 500 });
+        const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+        return NextResponse.json({ error: `Failed to retrieve vouchers: ${errorMessage}` }, { status: 500 });
     }
 }
+
+    
