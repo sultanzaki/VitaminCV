@@ -68,6 +68,8 @@ export default function AnalyzePage() {
   const [showResults, setShowResults] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const currentOrderId = useRef<string | null>(null);
+
 
   // Refs for scrolling
   const uploadRef = useRef<HTMLDivElement>(null);
@@ -173,61 +175,81 @@ export default function AnalyzePage() {
     }
   };
   
-  const handlePayment = async () => {
-    setIsPaying(true);
-    setError(null);
-
-    try {
-        const orderId = `CV-BUDDY-${Date.now()}`;
-        const amount = 5000;
-
-        const response = await fetch('/api/create-payment', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ orderId, amount }),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.details || 'Gagal membuat transaksi.');
-        }
-
-        const { token } = await response.json();
-
-        if (token && window.snap) {
-            window.snap.pay(token, {
-                onSuccess: (result: any) => {
-                    console.log('Payment success:', result);
+    const checkPaymentStatus = async (orderId: string) => {
+        try {
+            const response = await fetch(`/api/check-payment/${orderId}`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data.status === 'success') {
                     setIsUnlocked(true);
                     setError(null);
-                },
-                onPending: (result: any) => {
-                    console.log('Payment pending:', result);
-                    setError("Pembayaran Anda sedang diproses. Mohon tunggu sebentar.");
-                },
-                onError: (error: any) => {
-                    console.error('Payment error:', error);
-                    setError("Pembayaran gagal. Silakan coba lagi.");
-                },
-                onClose: () => {
-                    console.log('Payment popup closed');
+                    return true;
                 }
+            }
+        } catch (e) {
+            console.error("Failed to check payment status:", e);
+        }
+        return false;
+    };
+
+    const handlePayment = async () => {
+        setIsPaying(true);
+        setError(null);
+
+        try {
+            const orderId = `CV-BUDDY-${Date.now()}`;
+            currentOrderId.current = orderId;
+            const amount = 5000;
+
+            const response = await fetch('/api/create-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ orderId, amount }),
             });
-        } else {
-            throw new Error('Gagal memuat gateway pembayaran.');
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.details || 'Gagal membuat transaksi.');
+            }
+
+            const { token } = await response.json();
+
+            if (token && window.snap) {
+                window.snap.pay(token, {
+                    onSuccess: async (result: any) => {
+                        console.log('Payment success:', result);
+                        const paid = await checkPaymentStatus(result.order_id);
+                        if (!paid) {
+                            setError("Verifikasi pembayaran gagal. Silakan coba lagi atau hubungi support.");
+                        }
+                    },
+                    onPending: (result: any) => {
+                        console.log('Payment pending:', result);
+                        setError("Pembayaran Anda sedang diproses. Kami akan verifikasi sebentar lagi.");
+                    },
+                    onError: (error: any) => {
+                        console.error('Payment error:', error);
+                        setError("Pembayaran gagal. Silakan coba lagi.");
+                    },
+                    onClose: () => {
+                        console.log('Payment popup closed');
+                    }
+                });
+            } else {
+                throw new Error('Gagal memuat gateway pembayaran.');
+            }
+        } catch (e) {
+            if (e instanceof Error) {
+                setError(e.message);
+            } else {
+                setError("Terjadi kesalahan yang tidak diketahui.");
+            }
+        } finally {
+            setIsPaying(false);
         }
-    } catch (e) {
-        if (e instanceof Error) {
-            setError(e.message);
-        } else {
-            setError("Terjadi kesalahan yang tidak diketahui.");
-        }
-    } finally {
-        setIsPaying(false);
-    }
-  };
+    };
 
 
   const handleReset = () => {
@@ -405,7 +427,7 @@ export default function AnalyzePage() {
                           </Accordion>
 
                           {!isUnlocked && (
-                            <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-4">
+                             <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-4">
                                 <div className="flex justify-center -space-x-4">
                                     {analysisSections?.slice(1, 4).map((section, index) => (
                                       <div key={`lock-icon-${index}`} className={cn("flex items-center gap-2 p-2 rounded-lg bg-card border-2", {'z-10': index === 1, 'z-20': index === 2})}>

@@ -1,17 +1,31 @@
 
 import { NextResponse } from 'next/server';
+import { getDb } from '@/lib/db';
 
 // POST /api/create-payment
 export async function POST(request: Request) {
     const { orderId, amount } = await request.json();
 
     if (!process.env.MIDTRANS_SERVER_KEY) {
-        throw new Error('MIDTRANS_SERVER_KEY is not set in the environment variables.');
+        return NextResponse.json({ error: 'Server configuration error.' }, { status: 500 });
     }
     
-    // Encode Server Key for Basic Auth
     const serverKey = process.env.MIDTRANS_SERVER_KEY;
     const base64ServerKey = Buffer.from(serverKey + ':').toString('base64');
+
+    // 1. Save transaction to database with 'pending' status
+    try {
+        const db = await getDb();
+        await db.run(
+            'INSERT INTO transactions (order_id, status, amount) VALUES (?, ?, ?)',
+            orderId,
+            'pending',
+            amount
+        );
+    } catch (dbError) {
+        console.error('Database Error:', dbError);
+        return NextResponse.json({ error: 'Failed to initialize payment.' }, { status: 500 });
+    }
 
     const transactionDetails = {
         transaction_details: {
