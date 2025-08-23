@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Lightbulb } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { Footer } from "@/components/layout/footer";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { AnalyzeResumeOutput } from "@/ai/flows/analyze-resume";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const AnalysisResult = dynamic(() => import('@/components/layout/analysis-result'), {
   ssr: false,
@@ -24,6 +25,25 @@ const AnalysisResult = dynamic(() => import('@/components/layout/analysis-result
     </div>
   )
 });
+
+const qnaData = [
+    {
+        question: "Apa itu ATS dan kenapa CV saya harus ATS-friendly?",
+        answer: "ATS (Applicant Tracking System) adalah software yang digunakan perusahaan untuk menyaring CV secara otomatis. CV yang ATS-friendly memastikan informasimu bisa dibaca dengan benar oleh sistem, sehingga meningkatkan peluangmu untuk lolos ke tahap selanjutnya. Hindari tabel, gambar berlebihan, dan font yang sulit dibaca."
+    },
+    {
+        question: "Seberapa panjang seharusnya CV yang ideal?",
+        answer: "Untuk mahasiswa atau fresh graduate, satu halaman sudah cukup. Fokus pada informasi yang paling relevan dan berdampak. Jika kamu punya banyak pengalaman kerja yang relevan (lebih dari 10 tahun), dua halaman masih bisa diterima."
+    },
+    {
+        question: "Perlukah saya mencantumkan foto di CV?",
+        answer: "Tergantung pada negara dan industri yang kamu tuju. Di Indonesia, banyak perusahaan masih mengharapkan foto. Namun, untuk perusahaan multinasional atau jika melamar ke luar negeri (seperti AS atau Inggris), sebaiknya jangan cantumkan foto untuk menghindari bias."
+    },
+    {
+        question: "Bagaimana cara menulis deskripsi pengalaman kerja yang baik?",
+        answer: "Gunakan metode STAR (Situation, Task, Action, Result). Jelaskan tugasmu, aksi yang kamu ambil, dan hasil yang kamu capai (idealnya dengan angka). Contoh: 'Meningkatkan engagement media sosial sebesar 25% dalam 3 bulan dengan membuat konten interaktif dan jadwal posting yang konsisten.'"
+    }
+]
 
 
 export default function AnalyzePage() {
@@ -204,6 +224,36 @@ export default function AnalyzePage() {
                 />
               </div>
             )}
+            
+          {!showResults && (
+            <div id="faq" className="w-full max-w-4xl mx-auto pt-12 scroll-mt-24">
+              <div className="text-center space-y-4">
+                  <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Tanya Jawab</h2>
+                  <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                      Beberapa pertanyaan yang sering muncul dari teman-teman mahasiswa.
+                  </p>
+              </div>
+              
+              <Accordion type="single" collapsible className="w-full rounded-xl border-2 shadow-retro bg-card mt-8">
+                {qnaData.map((item, index) => (
+                    <AccordionItem value={`item-${index}`} key={index} className={index === qnaData.length - 1 ? "border-b-0" : "border-b-2"}>
+                        <AccordionTrigger className="text-left text-lg font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
+                            <div className="flex items-center gap-3">
+                                <Lightbulb className="h-6 w-6 text-accent" />
+                                {item.question}
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="pt-2 pb-6 px-6">
+                            <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
+                                <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{item.answer}</p>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                ))}
+              </Accordion>
+          </div>
+          )}
+
         </div>
       </main>
       <Footer />
