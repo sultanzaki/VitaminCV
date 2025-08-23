@@ -15,6 +15,8 @@ import { StarIcon } from "@/components/ui/star-icon";
 import { cn } from "@/lib/utils";
 import { ReportPDF } from "@/components/layout/report-pdf";
 import { Footer } from "@/components/layout/footer";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   ssr: false,
@@ -60,6 +62,7 @@ const RatingCard = ({ rating }: { rating: number }) => {
 export default function AnalyzePage() {
   const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [jobDescription, setJobDescription] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -159,7 +162,7 @@ export default function AnalyzePage() {
     reader.onload = async () => {
       try {
         const resumeDataUri = reader.result as string;
-        const result = await analyzeResume({ resumeDataUri });
+        const result = await analyzeResume({ resumeDataUri, jobDescription });
         setAnalysis(result);
         setShowResults(true);
       } catch (e) {
@@ -287,6 +290,7 @@ export default function AnalyzePage() {
     setShowResults(false);
     setIsUnlocked(false);
     setError(null);
+    setJobDescription('');
     setVoucherCode('');
     setVoucherMessage({ type: '', text: '' });
     if (fileInputRef.current) {
@@ -339,6 +343,21 @@ export default function AnalyzePage() {
                             <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
                          </div>
                          {file && <p className="text-sm text-center text-muted-foreground pt-1">Nama File: {file.name}</p>}
+
+                        <div className="space-y-2">
+                           <Label htmlFor="job-description">Deskripsi Pekerjaan (Opsional)</Label>
+                           <Textarea
+                             id="job-description"
+                             value={jobDescription}
+                             onChange={(e) => setJobDescription(e.target.value)}
+                             placeholder="Tempel deskripsi pekerjaan di sini untuk mendapatkan analisis yang lebih spesifik dan akurat..."
+                             className="min-h-[120px]"
+                           />
+                           <p className="text-xs text-muted-foreground">
+                             Analisis akan lebih fokus pada kecocokan CV dengan pekerjaan yang kamu inginkan.
+                           </p>
+                        </div>
+
 
                         <Button type="submit" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" size="lg" disabled={!file || isLoading}>
                             {isLoading ? (

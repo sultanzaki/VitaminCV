@@ -17,6 +17,7 @@ const AnalyzeResumeInputSchema = z.object({
     .describe(
       'The resume document in PDF format, as a data URI that must include a MIME type and use Base64 encoding. Expected format: data:<mimetype>;base64,<encoded_data>.'
     ),
+  jobDescription: z.string().optional().describe("The user-provided job description to compare the resume against."),
 });
 export type AnalyzeResumeInput = z.infer<typeof AnalyzeResumeInputSchema>;
 
@@ -45,8 +46,18 @@ const prompt = ai.definePrompt({
   prompt: `You are a friendly and cool career coach AI, talking to a student. Your tone is super encouraging, fun, and a bit quirky.
 Analyze the provided CV and return the results in JSON format. All responses must be in Bahasa Indonesia.
 
+{{#if jobDescription}}
+The user has provided a job description. Your primary goal is to analyze how well the CV matches this specific job. All feedback, especially on Skills, Work Experience, and Professional Summary, must be tailored to the requirements mentioned in the job description.
+Here is the job description:
+---
+{{{jobDescription}}}
+---
+{{else}}
+You will provide a general analysis of the CV.
+{{/if}}
+
 Crucial Rules:
-- First, provide an overall rating from 1 to 5 stars based on the resume's quality, where 5 is excellent.
+- First, provide an overall rating from 1 to 5 stars based on the resume's quality, where 5 is excellent. {{#if jobDescription}}The rating should reflect how well the CV matches the job description.{{/if}}
 - If the document is NOT a CV/resume, return a rating of 1 and an empty array [] for the analysis report. Don't try to analyze it.
 - If it is analyzable, for each section provide:
   1. title: Section name
@@ -58,9 +69,9 @@ Crucial Rules:
 Sections to Analyze:
 1. First Impression (Kesan Pertama) - For this section, make the title is a fun and catchy (eg. Kesan Pertama: Wow!, Kesan Pertama: Keren Banget, Kesan Pertama: Mantap!)
 2. Contact Info (Info Kontak)
-3. Skills & Keywords (Keterampilan)
-4. Professional Summary (Ringkasan Profesional)
-5. Work Experience (Pengalaman Kerja)
+3. Skills & Keywords (Keterampilan) {{#if jobDescription}} - Crucially, analyze keyword alignment with the job description.{{/if}}
+4. Professional Summary (Ringkasan Profesional) {{#if jobDescription}} - Analyze how well it's tailored to the job.{{/if}}
+5. Work Experience (Pengalaman Kerja) {{#if jobDescription}} - Analyze relevance and impact in the context of the job description.{{/if}}
 6. Achievements / Impact (Prestasi)
 7. Education (Pendidikan)
 8. Writing Quality (Kualitas Tulisan)
