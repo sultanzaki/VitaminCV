@@ -8,13 +8,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Lightbulb, Upload, Bot, Award, Heart, MessageSquare, Lock } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Lightbulb, Upload, Bot, Award, Heart, MessageSquare, Lock, Download } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
 import { cn } from "@/lib/utils";
 import { Footer } from "@/components/layout/footer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ReportPDF } from "@/components/layout/report-pdf";
 
 const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   ssr: false,
@@ -239,8 +240,6 @@ export default function Home() {
   };
   
   const analysisSections = analysis?.analysisReport;
-  const freeSections = analysisSections?.slice(0, 1);
-  const lockedSections = analysisSections?.slice(1);
 
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
@@ -390,79 +389,59 @@ export default function Home() {
                           </div>
 
                           {analysis.rating && <RatingCard rating={analysis.rating} />}
-
-                          <Accordion type="single" collapsible className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue="item-0">
-                              {freeSections?.map((section, index) => (
-                                  <AccordionItem value={`item-${index}`} key={`free-${index}`} className="border-b-2">
-                                      <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
-                                          <div className="flex items-center gap-3">
-                                              <Wand2 className="h-6 w-6 text-accent" />
-                                              {section.title}
-                                          </div>
-                                      </AccordionTrigger>
-                                      <AccordionContent className="pt-2 pb-6 px-6">
-                                      <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
-                                          {section.analysis && (
-                                          <div className="space-y-2">
-                                              <h4 className="font-semibold text-muted-foreground text-base">Analisis:</h4>
-                                              <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
-                                          </div>
-                                          )}
-                                          {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
-                                            <div className="space-y-2">
-                                              <h4 className="font-semibold text-muted-foreground text-base">Saran Aksi:</h4>
-                                              <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
-                                                {section.actionPoint}
-                                              </p>
+                          
+                          <div id="report-content" className="bg-card">
+                            <Accordion type="single" collapsible className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue="item-0">
+                                {analysisSections?.map((section, index) => (
+                                    <AccordionItem 
+                                      value={`item-${index}`} 
+                                      key={`section-${index}`} 
+                                      className={index === analysisSections.length - 1 ? "border-b-0" : "border-b-2"}
+                                      disabled={!isUnlocked && index > 0}
+                                    >
+                                        <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent">
+                                            <div className="flex items-center gap-3">
+                                                {(!isUnlocked && index > 0) 
+                                                  ? <Lock className="h-6 w-6 text-muted-foreground" />
+                                                  : <Wand2 className="h-6 w-6 text-accent" />
+                                                }
+                                                {section.title}
                                             </div>
-                                          )}
-                                      </div>
-                                      </AccordionContent>
-                                  </AccordionItem>
-                              ))}
-                              
-                              {isUnlocked && lockedSections?.map((section, index) => (
-                                  <AccordionItem value={`item-locked-${index}`} key={`locked-${index}`} className={index === lockedSections.length - 1 ? "border-b-0" : "border-b-2"}>
-                                      <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10">
-                                          <div className="flex items-center gap-3">
-                                              <Wand2 className="h-6 w-6 text-accent" />
-                                              {section.title}
-                                          </div>
-                                      </AccordionTrigger>
-                                      <AccordionContent className="pt-2 pb-6 px-6">
-                                          <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
-                                               {section.analysis && (
-                                                <div className="space-y-2">
-                                                    <h4 className="font-semibold text-muted-foreground text-base">Analisis:</h4>
-                                                    <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
-                                                </div>
-                                                )}
-                                                {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
-                                                <div className="space-y-2">
-                                                    <h4 className="font-semibold text-muted-foreground text-base">Saran Aksi:</h4>
-                                                    <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
-                                                    {section.actionPoint}
-                                                    </p>
-                                                </div>
-                                                )}
-                                          </div>
-                                      </AccordionContent>
-                                  </AccordionItem>
-                              ))}
-                          </Accordion>
+                                        </AccordionTrigger>
+                                        <AccordionContent className="pt-2 pb-6 px-6">
+                                        <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
+                                            {section.analysis && (
+                                            <div className="space-y-2">
+                                                <h4 className="font-semibold text-muted-foreground text-base">Analisis:</h4>
+                                                <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
+                                            </div>
+                                            )}
+                                            {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
+                                              <div className="space-y-2">
+                                                <h4 className="font-semibold text-muted-foreground text-base">Saran Aksi:</h4>
+                                                <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
+                                                  {section.actionPoint}
+                                                </p>
+                                              </div>
+                                            )}
+                                        </div>
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                ))}
+                            </Accordion>
+                          </div>
 
                           {!isUnlocked && (
                             <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-4">
-                               <div className="flex justify-center">
-                                    {lockedSections?.map((section, index) => (
-                                      <div key={`lock-icon-${index}`} className={cn("flex items-center gap-2 p-2 rounded-lg bg-card border-2 -ml-3 first:ml-0", {'z-10': index === 1, 'z-20': index === 2})}>
+                               <div className="flex justify-center -space-x-4">
+                                    {analysisSections?.slice(1, 4).map((section, index) => (
+                                      <div key={`lock-icon-${index}`} className={cn("flex items-center gap-2 p-2 rounded-lg bg-card border-2", {'z-10': index === 1, 'z-20': index === 2})}>
                                         <Lock className="h-5 w-5 text-muted-foreground" />
-                                        <p className="font-semibold text-sm hidden sm:block">{section.title}</p>
                                       </div>
                                     ))}
                                </div>
 
-                                <h3 className="text-2xl font-bold font-display text-foreground">Buka Laporan Lengkap!</h3>
+                                <h3 className="text-2xl font-bold font-display text-foreground">Buka {analysisSections.length -1}+ Laporan Detail!</h3>
                                 <p className="text-muted-foreground max-w-md mx-auto">
                                     Dapatkan analisis mendalam untuk semua bagian CV-mu dan tingkatkan peluangmu diterima kerja.
                                 </p>
@@ -470,6 +449,14 @@ export default function Home() {
                                     <Sparkles className="mr-2 h-5 w-5" /> Buka Laporan - Rp5.000
                                 </Button>
                             </div>
+                          )}
+                          
+                          {isUnlocked && analysis && (
+                              <ReportPDF analysis={analysis} fileName={file?.name}>
+                                <Button size="lg" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
+                                    <Download className="mr-2 h-5 w-5" /> Unduh Laporan PDF
+                                </Button>
+                              </ReportPDF>
                           )}
 
                         </div>
@@ -578,5 +565,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
