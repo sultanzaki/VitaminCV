@@ -6,7 +6,7 @@ let db: Database | null = null;
 
 // A simple migration runner
 async function runMigrations(db: Database) {
-    // Migration 1: Initial setup
+    // Migration 1: Initial setup for transactions
     await db.exec(`
       CREATE TABLE IF NOT EXISTS transactions (
         order_id TEXT PRIMARY KEY,
@@ -15,39 +15,32 @@ async function runMigrations(db: Database) {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )
     `);
-    await db.exec(`
-        CREATE TABLE IF NOT EXISTS _vouchers_old (
-            code TEXT PRIMARY KEY,
-            is_used BOOLEAN NOT NULL DEFAULT 0,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            used_at DATETIME
-        )
-    `);
 
-    // Migration 2: Add quota to vouchers (replaces is_used)
+    // Check if the new 'vouchers' table exists
     const vouchersTableInfo = await db.get("PRAGMA table_info(vouchers)");
-    const hasQuotaColumn = vouchersTableInfo?.some(col => col.name === 'quota');
 
-    if (!hasQuotaColumn) {
-        console.log("Running migration to add quota to vouchers table...");
+    if (!vouchersTableInfo) {
+        console.log("Running migration for 'vouchers' table...");
         await db.exec('BEGIN TRANSACTION;');
         try {
+            // Create the new table
             await db.exec(`
-                CREATE TABLE IF NOT EXISTS vouchers (
+                CREATE TABLE vouchers (
                     code TEXT PRIMARY KEY,
                     quota INTEGER NOT NULL DEFAULT 1,
                     usage_count INTEGER NOT NULL DEFAULT 0,
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             `);
-            // If the old table exists and has data, you might want to migrate it.
-            // For simplicity here, we assume a fresh start or manual data migration.
+            
+            // Drop any old temporary voucher table if it exists to ensure a clean state
             await db.exec('DROP TABLE IF EXISTS _vouchers_old');
+
             await db.exec('COMMIT;');
-            console.log("Migration completed successfully.");
+            console.log("Vouchers table migration completed successfully.");
         } catch (e) {
             await db.exec('ROLLBACK;');
-            console.error("Migration failed:", e);
+            console.error("Voucher migration failed:", e);
             throw e;
         }
     }

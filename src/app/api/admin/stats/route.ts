@@ -8,18 +8,21 @@ export async function GET() {
     try {
         const db = await getDb();
 
-        const totalTransactions = await db.get('SELECT COUNT(*) as count FROM transactions WHERE status = ?', 'success');
+        const totalTransactionsResult = await db.get('SELECT COUNT(*) as count FROM transactions WHERE status = ?', 'success');
         const totalVouchersUsedResult = await db.get('SELECT SUM(usage_count) as total FROM vouchers');
-        const totalRevenue = await db.get('SELECT SUM(amount) as total FROM transactions WHERE status = ?', 'success');
+        const totalRevenueResult = await db.get('SELECT SUM(amount) as total FROM transactions WHERE status = ?', 'success');
         const recentTransactions = await db.all('SELECT * FROM transactions ORDER BY created_at DESC LIMIT 10');
 
+        const totalTransactions = totalTransactionsResult?.count || 0;
         const totalVouchersUsed = totalVouchersUsedResult?.total || 0;
-        const totalServicesUsed = (totalTransactions.count || 0) + totalVouchersUsed;
+        const totalRevenue = totalRevenueResult?.total || 0;
+        
+        const totalServicesUsed = totalTransactions + totalVouchersUsed;
 
         return NextResponse.json({
-            totalTransactions: totalTransactions.count || 0,
-            totalRevenue: totalRevenue.total || 0,
-            recentTransactions: recentTransactions,
+            totalTransactions: totalTransactions,
+            totalRevenue: totalRevenue,
+            recentTransactions: recentTransactions || [],
             totalServicesUsed: totalServicesUsed,
         });
 
