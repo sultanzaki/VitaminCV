@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import { Inter as FontSans } from "next/font/google"
 import './globals.css';
 import { cn } from "@/lib/utils"
+import Script from 'next/script';
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -20,6 +21,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" suppressHydrationWarning>
+      <head>
+         <Script
+          type="text/javascript"
+          src="https://app.sandbox.midtrans.com/snap/snap.js"
+          data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY}
+        />
+      </head>
       <body className={cn(
           "min-h-screen bg-background font-sans antialiased",
           fontSans.variable

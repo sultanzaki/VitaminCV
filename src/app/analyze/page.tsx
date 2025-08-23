@@ -21,6 +21,12 @@ const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   loading: () => <div className="w-full h-full flex justify-center items-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
 });
 
+declare global {
+    interface Window {
+        snap: any;
+    }
+}
+
 const StarRating = ({ rating, className }: { rating: number, className?: string }) => (
   <div className={cn("flex items-center justify-center gap-1", className)}>
     {[...Array(5)].map((_, index) => (
@@ -57,6 +63,7 @@ export default function AnalyzePage() {
   const [isDragging, setIsDragging] = useState(false);
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
@@ -166,9 +173,62 @@ export default function AnalyzePage() {
     }
   };
   
-  const handleUnlock = () => {
-      setIsUnlocked(true);
+  const handlePayment = async () => {
+    setIsPaying(true);
+    setError(null);
+
+    try {
+        const orderId = `CV-BUDDY-${Date.now()}`;
+        const amount = 5000;
+
+        const response = await fetch('/api/create-payment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ orderId, amount }),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.details || 'Gagal membuat transaksi.');
+        }
+
+        const { token } = await response.json();
+
+        if (token && window.snap) {
+            window.snap.pay(token, {
+                onSuccess: (result: any) => {
+                    console.log('Payment success:', result);
+                    setIsUnlocked(true);
+                    setError(null);
+                },
+                onPending: (result: any) => {
+                    console.log('Payment pending:', result);
+                    setError("Pembayaran Anda sedang diproses. Mohon tunggu sebentar.");
+                },
+                onError: (error: any) => {
+                    console.error('Payment error:', error);
+                    setError("Pembayaran gagal. Silakan coba lagi.");
+                },
+                onClose: () => {
+                    console.log('Payment popup closed');
+                }
+            });
+        } else {
+            throw new Error('Gagal memuat gateway pembayaran.');
+        }
+    } catch (e) {
+        if (e instanceof Error) {
+            setError(e.message);
+        } else {
+            setError("Terjadi kesalahan yang tidak diketahui.");
+        }
+    } finally {
+        setIsPaying(false);
+    }
   };
+
 
   const handleReset = () => {
     setFile(null);
@@ -203,7 +263,7 @@ export default function AnalyzePage() {
               <div>
                 <Card className="w-full shadow-retro border-2 rounded-xl max-w-2xl mx-auto">
                     <CardContent className="p-6 md:p-8 pt-6">
-                      {error && !isLoading && (
+                      {error && !isLoading && !isPaying && (
                         <Alert variant="destructive" className="mb-6 border-2 shadow-retro-sm">
                           <AlertTriangle className="h-4 w-4" />
                           <AlertTitle>Waduh, Error!</AlertTitle>
@@ -296,6 +356,14 @@ export default function AnalyzePage() {
                           </div>
 
                           {analysis.rating && <RatingCard rating={analysis.rating} />}
+                           
+                          {error && !isPaying && (
+                            <Alert variant="destructive" className="my-4 border-2 shadow-retro-sm">
+                              <AlertTriangle className="h-4 w-4" />
+                              <AlertTitle>Oops, Pembayaran Gagal!</AlertTitle>
+                              <AlertDescription>{error}</AlertDescription>
+                            </Alert>
+                          )}
                           
                           <Accordion type="single" collapsible className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue="item-0">
                               {analysisSections?.map((section, index) => (
@@ -350,8 +418,16 @@ export default function AnalyzePage() {
                                     Dapatkan analisis mendalam untuk semua bagian CV-mu dan tingkatkan peluangmu diterima kerja.
                                 </p>
                                 <div className="flex justify-center">
-                                    <Button onClick={handleUnlock} size="lg" className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
-                                        <Sparkles className="mr-2 h-5 w-5" /> Buka Laporan - Rp5.000
+                                    <Button onClick={handlePayment} size="lg" className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" disabled={isPaying}>
+                                        {isPaying ? (
+                                            <>
+                                                <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Memproses...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Sparkles className="mr-2 h-5 w-5" /> Buka Laporan - Rp5.000
+                                            </>
+                                        )}
                                     </Button>
                                 </div>
                             </div>
