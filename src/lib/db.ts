@@ -5,6 +5,7 @@ import { open, type Database } from 'sqlite';
 let db: Database | null = null;
 
 async function setup(db: Database) {
+  // Main transaction table
   await db.exec(`
     CREATE TABLE IF NOT EXISTS transactions (
       order_id TEXT PRIMARY KEY,
@@ -14,14 +15,20 @@ async function setup(db: Database) {
     );
   `);
 
-   await db.exec(`
+  // Drop old voucher table if it exists to avoid conflicts
+  await db.exec('DROP TABLE IF EXISTS _vouchers_old');
+
+  // Vouchers table with quota system
+  await db.exec(`
     CREATE TABLE IF NOT EXISTS vouchers (
       code TEXT PRIMARY KEY,
-      is_used BOOLEAN NOT NULL DEFAULT 0,
+      quota INTEGER NOT NULL DEFAULT 1,
+      usage_count INTEGER NOT NULL DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
 }
+
 
 export async function getDb() {
   if (!db) {
@@ -36,3 +43,5 @@ export async function getDb() {
   }
   return db;
 }
+
+    

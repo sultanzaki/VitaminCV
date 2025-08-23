@@ -8,12 +8,16 @@ export async function GET() {
     try {
         const db = await getDb();
         const totalTransactionsResult = await db.get('SELECT COUNT(*) as count, SUM(amount) as total FROM transactions WHERE status = ?', 'success');
-        const recentTransactions = await db.all('SELECT * FROM transactions ORDER BY created_at DESC LIMIT 10');
+        const totalVouchersUsedResult = await db.get('SELECT SUM(usage_count) as total FROM vouchers');
+        
+        const totalTransactions = totalTransactionsResult?.count || 0;
+        const totalVouchersUsed = totalVouchersUsedResult?.total || 0;
 
         return NextResponse.json({
-            totalTransactions: totalTransactionsResult?.count || 0,
+            totalTransactions,
             totalRevenue: totalTransactionsResult?.total || 0,
-            recentTransactions: recentTransactions || [],
+            totalVouchersUsed,
+            totalServicesUsed: totalTransactions + totalVouchersUsed,
         });
 
     } catch (error) {
@@ -21,3 +25,5 @@ export async function GET() {
         return NextResponse.json({ error: 'Failed to retrieve admin statistics' }, { status: 500 });
     }
 }
+
+    

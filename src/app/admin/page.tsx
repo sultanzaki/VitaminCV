@@ -8,24 +8,22 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { DollarSign, List, Ticket, CheckCircle, XCircle, Trash2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { DollarSign, List, Ticket, CheckCircle, XCircle, Trash2, Edit, UserCheck, BarChart2 } from 'lucide-react';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 
 interface AdminStats {
     totalTransactions: number;
     totalRevenue: number;
-    recentTransactions: {
-        order_id: string;
-        status: string;
-        amount: number;
-        created_at: string;
-    }[];
+    totalVouchersUsed: number;
+    totalServicesUsed: number;
 }
 
 interface Voucher {
     code: string;
-    is_used: boolean;
+    quota: number;
+    usage_count: number;
     created_at: string;
 }
 
@@ -39,11 +37,17 @@ export default function AdminPage() {
     
     // State for creating vouchers
     const [newVoucherCode, setNewVoucherCode] = useState('');
+    const [newVoucherQuota, setNewVoucherQuota] = useState(1);
     const [voucherMessage, setVoucherMessage] = useState('');
 
     // State for deleting vouchers
     const [voucherToDelete, setVoucherToDelete] = useState<Voucher | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+
+    // State for editing vouchers
+    const [voucherToEdit, setVoucherToEdit] = useState<Voucher | null>(null);
+    const [editingQuota, setEditingQuota] = useState(1);
+    const [isEditing, setIsEditing] = useState(false);
 
 
     const handleLogin = async (e: FormEvent) => {
@@ -117,12 +121,13 @@ export default function AdminPage() {
             const response = await fetch('/api/admin/vouchers/create', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code: newVoucherCode.trim() }),
+                body: JSON.stringify({ code: newVoucherCode.trim(), quota: newVoucherQuota }),
             });
             const data = await response.json();
             if (response.ok) {
                 setVoucherMessage(`Voucher "${data.code}" berhasil dibuat!`);
                 setNewVoucherCode('');
+                setNewVoucherQuota(1);
                 setVouchers(prev => [data, ...prev]);
             } else {
                 setVoucherMessage(`Error: ${data.error}`);
@@ -156,6 +161,35 @@ export default function AdminPage() {
             setVoucherToDelete(null);
         }
     };
+    
+    const handleEditVoucher = async () => {
+        if (!voucherToEdit) return;
+
+        setIsEditing(true);
+        try {
+            const response = await fetch('/api/admin/vouchers/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: voucherToEdit.code, quota: editingQuota }),
+            });
+            const updatedVoucher = await response.json();
+            if (response.ok) {
+                setVouchers(prev => prev.map(v => v.code === updatedVoucher.code ? updatedVoucher : v));
+                setVoucherToEdit(null);
+            } else {
+                 alert(`Error: ${updatedVoucher.error}`);
+            }
+        } catch (err) {
+            alert('Gagal mengupdate voucher.');
+        } finally {
+            setIsEditing(false);
+        }
+    };
+
+    const openEditModal = (voucher: Voucher) => {
+        setVoucherToEdit(voucher);
+        setEditingQuota(voucher.quota);
+    }
 
 
     if (!isAuthenticated) {
@@ -200,7 +234,7 @@ export default function AdminPage() {
                             <p className="text-center">Memuat data statistik...</p>
                         ) : stats ? (
                             <>
-                                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                                     <Card className="shadow-retro border-2">
                                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                             <CardTitle className="text-sm font-medium">Total Pendapatan</CardTitle>
@@ -213,12 +247,22 @@ export default function AdminPage() {
                                     </Card>
                                     <Card className="shadow-retro border-2">
                                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                            <CardTitle className="text-sm font-medium">Total Transaksi</CardTitle>
-                                            <List className="h-5 w-5 text-muted-foreground" />
+                                            <CardTitle className="text-sm font-medium">Layanan Digunakan</CardTitle>
+                                            <BarChart2 className="h-5 w-5 text-muted-foreground" />
                                         </CardHeader>
                                         <CardContent>
-                                            <div className="text-2xl font-bold">{stats.totalTransactions}</div>
-                                            <p className="text-xs text-muted-foreground">Jumlah pembayaran yang berhasil</p>
+                                            <div className="text-2xl font-bold">{stats.totalServicesUsed}</div>
+                                            <p className="text-xs text-muted-foreground">Transaksi + Voucher</p>
+                                        </CardContent>
+                                    </Card>
+                                    <Card className="shadow-retro border-2">
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">Voucher Digunakan</CardTitle>
+                                            <UserCheck className="h-5 w-5 text-muted-foreground" />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold">{stats.totalVouchersUsed}</div>
+                                            <p className="text-xs text-muted-foreground">Total dari semua voucher</p>
                                         </CardContent>
                                     </Card>
                                     <Card className="shadow-retro border-2">
@@ -237,19 +281,31 @@ export default function AdminPage() {
                                     <Card className="shadow-retro border-2">
                                         <CardHeader>
                                             <CardTitle>Buat Voucher Baru</CardTitle>
-                                            <CardDescription>Buat kode voucher sekali pakai.</CardDescription>
+                                            <CardDescription>Buat kode voucher baru dengan kuota pemakaian.</CardDescription>
                                         </CardHeader>
                                         <CardContent>
                                             <form onSubmit={handleCreateVoucher} className="space-y-4">
-                                                <div>
-                                                    <Label htmlFor="voucher-code">Kode Voucher</Label>
-                                                    <Input
-                                                        id="voucher-code"
-                                                        type="text"
-                                                        value={newVoucherCode}
-                                                        onChange={(e) => setNewVoucherCode(e.target.value.toUpperCase())}
-                                                        placeholder="e.g., GRATISCV2024"
-                                                    />
+                                                <div className="flex gap-4">
+                                                    <div className="flex-1">
+                                                        <Label htmlFor="voucher-code">Kode Voucher</Label>
+                                                        <Input
+                                                            id="voucher-code"
+                                                            type="text"
+                                                            value={newVoucherCode}
+                                                            onChange={(e) => setNewVoucherCode(e.target.value.toUpperCase())}
+                                                            placeholder="e.g., GRATISCV2024"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <Label htmlFor="voucher-quota">Kuota</Label>
+                                                        <Input
+                                                            id="voucher-quota"
+                                                            type="number"
+                                                            value={newVoucherQuota}
+                                                            onChange={(e) => setNewVoucherQuota(Number(e.target.value))}
+                                                            min="1"
+                                                        />
+                                                    </div>
                                                 </div>
                                                 <Button type="submit" className="w-full shadow-retro-sm">
                                                     Buat Voucher
@@ -265,76 +321,54 @@ export default function AdminPage() {
                                             <CardDescription>Voucher yang telah dibuat dan statusnya.</CardDescription>
                                         </CardHeader>
                                         <CardContent>
-                                            <Table>
-                                                <TableHeader>
-                                                    <TableRow>
-                                                        <TableHead>Kode</TableHead>
-                                                        <TableHead>Status</TableHead>
-                                                        <TableHead className="text-right">Aksi</TableHead>
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
-                                                    {vouchers.map((v) => (
-                                                        <TableRow key={v.code}>
-                                                            <TableCell className="font-medium">{v.code}</TableCell>
-                                                            <TableCell>
-                                                                <div className="flex items-center gap-2">
-                                                                {v.is_used 
-                                                                    ? <><XCircle className="h-4 w-4 text-destructive" /> Terpakai</>
-                                                                    : <><CheckCircle className="h-4 w-4 text-green-600" /> Tersedia</>
-                                                                }
-                                                                </div>
-                                                            </TableCell>
-                                                             <TableCell className="text-right">
-                                                                <Button variant="ghost" size="icon" onClick={() => setVoucherToDelete(v)}>
-                                                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                                                </Button>
-                                                            </TableCell>
+                                            <div className="max-h-80 overflow-y-auto">
+                                                <Table>
+                                                    <TableHeader>
+                                                        <TableRow>
+                                                            <TableHead>Kode</TableHead>
+                                                            <TableHead>Penggunaan</TableHead>
+                                                            <TableHead className="text-right">Aksi</TableHead>
                                                         </TableRow>
-                                                    ))}
-                                                </TableBody>
-                                            </Table>
+                                                    </TableHeader>
+                                                    <TableBody>
+                                                        {vouchers.map((v) => (
+                                                            <TableRow key={v.code}>
+                                                                <TableCell className="font-medium">{v.code}</TableCell>
+                                                                <TableCell>
+                                                                    <div className="flex items-center gap-2">
+                                                                    {v.usage_count >= v.quota 
+                                                                        ? <><XCircle className="h-4 w-4 text-destructive" /> Habis</>
+                                                                        : <><CheckCircle className="h-4 w-4 text-green-600" /> Tersedia</>
+                                                                    }
+                                                                    ({v.usage_count}/{v.quota})
+                                                                    </div>
+                                                                </TableCell>
+                                                                <TableCell className="text-right">
+                                                                    <Button variant="ghost" size="icon" onClick={() => openEditModal(v)}>
+                                                                        <Edit className="h-4 w-4 text-muted-foreground" />
+                                                                    </Button>
+                                                                    <Button variant="ghost" size="icon" onClick={() => setVoucherToDelete(v)}>
+                                                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                                                    </Button>
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        ))}
+                                                    </TableBody>
+                                                </Table>
+                                            </div>
                                         </CardContent>
                                     </Card>
                                 </div>
-
-                                <Card className="shadow-retro border-2">
-                                    <CardHeader>
-                                        <CardTitle>Transaksi Terbaru</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <Table>
-                                            <TableHeader>
-                                                <TableRow>
-                                                    <TableHead>Order ID</TableHead>
-                                                    <TableHead>Status</TableHead>
-                                                    <TableHead>Jumlah</TableHead>
-                                                    <TableHead>Tanggal</TableHead>
-                                                </TableRow>
-                                            </TableHeader>
-                                            <TableBody>
-                                                {stats.recentTransactions.map((tx) => (
-                                                    <TableRow key={tx.order_id}>
-                                                        <TableCell className="font-medium">{tx.order_id}</TableCell>
-                                                        <TableCell>{tx.status}</TableCell>
-                                                        <TableCell>Rp{tx.amount.toLocaleString('id-ID')}</TableCell>
-                                                        <TableCell>{new Date(tx.created_at).toLocaleString('id-ID')}</TableCell>
-                                                    </TableRow>
-                                                ))}
-                                            </TableBody>
-                                        </Table>
-                                    </CardContent>
-                                </Card>
-
                             </>
                         ) : (
-                            <p>No stats available.</p>
+                            <p className="text-center">Statistik tidak tersedia.</p>
                         )}
                     </div>
                 </main>
                 <Footer />
             </div>
 
+            {/* Delete Confirmation Dialog */}
             <AlertDialog open={!!voucherToDelete} onOpenChange={(isOpen) => !isOpen && setVoucherToDelete(null)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
@@ -352,6 +386,41 @@ export default function AdminPage() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
+
+            {/* Edit Voucher Dialog */}
+            <Dialog open={!!voucherToEdit} onOpenChange={(isOpen) => !isOpen && setVoucherToEdit(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Edit Kuota Voucher</DialogTitle>
+                        <DialogDescription>
+                            Ubah kuota untuk voucher <span className="font-bold">{voucherToEdit?.code}</span>. Kuota saat ini tidak boleh lebih rendah dari jumlah pemakaian.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-quota" className="text-right">
+                            Kuota
+                        </Label>
+                        <Input
+                            id="edit-quota"
+                            type="number"
+                            value={editingQuota}
+                            onChange={(e) => setEditingQuota(Number(e.target.value))}
+                            className="col-span-3"
+                            min={voucherToEdit?.usage_count || 0}
+                        />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setVoucherToEdit(null)}>Batal</Button>
+                        <Button onClick={handleEditVoucher} disabled={isEditing}>
+                            {isEditing ? 'Menyimpan...' : 'Simpan Perubahan'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }
+
+    
