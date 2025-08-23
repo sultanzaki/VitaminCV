@@ -7,7 +7,8 @@ export async function GET() {
     try {
         const db = await getDb();
         const vouchers = await db.all('SELECT * FROM vouchers ORDER BY created_at DESC');
-        return NextResponse.json(vouchers);
+        // Ensure we always return an array, even if the query result is undefined/null
+        return NextResponse.json(vouchers || []);
     } catch (error) {
         console.error('Failed to retrieve vouchers:', error);
         return NextResponse.json({ error: 'Failed to retrieve vouchers' }, { status: 500 });
