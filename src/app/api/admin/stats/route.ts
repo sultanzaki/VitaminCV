@@ -11,6 +11,7 @@ export async function GET() {
         const totalVouchersUsedResult = await db.get('SELECT SUM(usage_count) as total FROM vouchers');
         
         const totalTransactions = totalTransactionsResult?.count || 0;
+        // The result for a SUM query on an empty table is `null`, so we must handle it.
         const totalVouchersUsed = totalVouchersUsedResult?.total || 0;
 
         return NextResponse.json({
