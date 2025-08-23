@@ -349,9 +349,11 @@ export default function AnalyzePage() {
                                 <p className="text-muted-foreground max-w-md mx-auto">
                                     Dapatkan analisis mendalam untuk semua bagian CV-mu dan tingkatkan peluangmu diterima kerja.
                                 </p>
-                                <Button onClick={handleUnlock} size="lg" className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
-                                    <Sparkles className="mr-2 h-5 w-5" /> Buka Laporan - Rp5.000
-                                </Button>
+                                <div className="flex justify-center">
+                                    <Button onClick={handleUnlock} size="lg" className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
+                                        <Sparkles className="mr-2 h-5 w-5" /> Buka Laporan - Rp5.000
+                                    </Button>
+                                </div>
                             </div>
                           )}
                           
