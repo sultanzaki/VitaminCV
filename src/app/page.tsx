@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent, useEffect, useRef } from "react";
@@ -7,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Lightbulb, Upload, Bot, Award, Heart, MessageSquare, ArrowDown } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Lightbulb, Upload, Bot, Award, Heart, MessageSquare, Lock } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
@@ -115,6 +116,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
+  const [isUnlocked, setIsUnlocked] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Refs for scrolling
@@ -123,10 +125,10 @@ export default function Home() {
   const analysisRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (analysis && analysisRef.current) {
+    if (showResults && analysisRef.current) {
       analysisRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }, [analysis]);
+  }, [showResults]);
   
   useEffect(() => {
     return () => {
@@ -156,8 +158,8 @@ export default function Home() {
       setAnalysis(null);
       setError(null);
       setShowResults(false);
+      setIsUnlocked(false);
 
-      // Scroll to preview after a short delay
       setTimeout(() => {
         uploadRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
@@ -199,7 +201,7 @@ export default function Home() {
     setIsLoading(true);
     setError(null);
     setAnalysis(null);
-    setShowResults(true);
+    setShowResults(false); // Hide previous results before showing new ones
 
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -208,12 +210,14 @@ export default function Home() {
         const resumeDataUri = reader.result as string;
         const result = await analyzeResume({ resumeDataUri });
         setAnalysis(result);
+        setShowResults(true); // Show results section after getting analysis
       } catch (e) {
         if (e instanceof Error) {
           setError(`Terjadi kesalahan saat analisis`);
         } else {
           setError("Terjadi kesalahan yang tidak diketahui saat analisis.");
         }
+        setShowResults(false);
       } finally {
         setIsLoading(false);
       }
@@ -223,12 +227,20 @@ export default function Home() {
         setIsLoading(false);
     }
   };
+  
+  const handleUnlock = () => {
+      // In a real app, this would trigger the payment flow.
+      // For now, we'll just simulate a successful payment.
+      setIsUnlocked(true);
+  };
 
   const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
     ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   
   const analysisSections = analysis?.analysisReport;
+  const freeSections = analysisSections?.slice(0, 1);
+  const lockedSections = analysisSections?.slice(1);
 
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
@@ -332,99 +344,150 @@ export default function Home() {
                 </CardContent>
               </Card>
             </div>
+            
+            <div ref={previewRef} className="scroll-mt-24"/>
 
-          {(showResults) && <div ref={previewRef} className="scroll-mt-24"/>}
-
-          {showResults && <div className="border-b-2" />}
-          
-          {showResults && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                
-                {fileUrl && (
-                  <div className="space-y-6 lg:order-last">
-                      <div className="text-center">
-                          <h2 className="text-4xl font-bold tracking-tight font-display">Pratinjau CV</h2>
-                          <p className="text-muted-foreground">CV yang kamu unggah.</p>
-                      </div>
-                      <Card className="w-full rounded-xl overflow-hidden border-2 shadow-retro flex items-center justify-center">
-                           <div className="w-full">
-                                <PDFViewer file={fileUrl} />
-                            </div>
-                      </Card>
-                  </div>
-                )}
-                
-                {isLoading && (
-                  <div className="space-y-6">
-                    <div className="text-center">
-                      <h2 className="text-4xl font-bold tracking-tight font-display">Menganalisis...</h2>
-                      <p className="text-muted-foreground">Sabar ya, AI sedang bekerja!</p>
-                    </div>
-                    <div className="flex justify-center items-center p-16">
-                      <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                    </div>
-                  </div>
-                )}
-                
-                {analysis && !isLoading && (
-                  <>
-                    {analysisSections && analysisSections.length > 0 ? (
-                      <div ref={analysisRef} className="space-y-6 scroll-mt-24">
-                        <div className="text-center space-y-4">
-                            <div>
-                              <h2 className="text-4xl font-bold tracking-tight font-display">Laporan Analisis</h2>
-                              <p className="text-muted-foreground">Masukan dari AI untuk CV-mu.</p>
-                            </div>
+            {showResults && <div className="border-b-2" />}
+            
+            {showResults && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                  
+                  {fileUrl && (
+                    <div className="space-y-6 lg:order-last">
+                        <div className="text-center">
+                            <h2 className="text-4xl font-bold tracking-tight font-display">Pratinjau CV</h2>
+                            <p className="text-muted-foreground">CV yang kamu unggah.</p>
                         </div>
-
-                        {analysis.rating && <RatingCard rating={analysis.rating} />}
-
-                        <Accordion type="single" collapsible className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue="item-0">
-                            {analysisSections.map((section, index) => (
-                            <AccordionItem value={`item-${index}`} key={index} className={index === analysisSections.length - 1 ? "border-b-0" : "border-b-2"}>
-                                <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
-                                    <div className="flex items-center gap-3">
-                                        <Wand2 className="h-6 w-6 text-accent" />
-                                        {section.title}
-                                    </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-2 pb-6 px-6">
-                                <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
-                                    {section.analysis && (
-                                    <div className="space-y-2">
-                                        <h4 className="font-semibold text-muted-foreground text-base">Analisis:</h4>
-                                        <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
-                                    </div>
-                                    )}
-                                    {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
-                                      <div className="space-y-2">
-                                        <h4 className="font-semibold text-muted-foreground text-base">Saran Aksi:</h4>
-                                        <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
-                                          {section.actionPoint}
-                                        </p>
-                                      </div>
-                                    )}
-                                </div>
-                                </AccordionContent>
-                            </AccordionItem>
-                            ))}
-                        </Accordion>
+                        <Card className="w-full rounded-xl overflow-hidden border-2 shadow-retro flex items-center justify-center">
+                             <div className="w-full">
+                                  <PDFViewer file={fileUrl} />
+                              </div>
+                        </Card>
+                    </div>
+                  )}
+                  
+                  {isLoading && (
+                    <div className="space-y-6">
+                      <div className="text-center">
+                        <h2 className="text-4xl font-bold tracking-tight font-display">Menganalisis...</h2>
+                        <p className="text-muted-foreground">Sabar ya, AI sedang bekerja!</p>
                       </div>
-                    ) : (
-                      <Card className="rounded-xl border-2 shadow-retro max-w-3xl mx-auto lg:col-span-2">
-                          <CardContent className="p-8 text-center space-y-4 pt-8">
-                              <AlertTriangle className="h-10 w-10 text-destructive mx-auto" />
-                              <h2 className="text-3xl font-bold font-display">Analisis Gagal</h2>
-                              <p className="text-muted-foreground">
-                                Maaf, AI tidak dapat menganalisis CV ini. Mungkin formatnya tidak biasa atau file-nya rusak. Coba unggah file PDF lain.
-                              </p>
-                          </CardContent>
-                      </Card>
-                    )}
-                  </>
-                )}
-              </div>
-          )}
+                      <div className="flex justify-center items-center p-16">
+                        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+                      </div>
+                    </div>
+                  )}
+
+                  {analysis && !isLoading && (
+                    <>
+                      {analysisSections && analysisSections.length > 0 ? (
+                        <div ref={analysisRef} className="space-y-6 scroll-mt-24">
+                          <div className="text-center space-y-4">
+                              <div>
+                                <h2 className="text-4xl font-bold tracking-tight font-display">Laporan Analisis</h2>
+                                <p className="text-muted-foreground">Masukan dari AI untuk CV-mu.</p>
+                              </div>
+                          </div>
+
+                          {analysis.rating && <RatingCard rating={analysis.rating} />}
+
+                          <Accordion type="single" collapsible className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue="item-0">
+                              {freeSections?.map((section, index) => (
+                                  <AccordionItem value={`item-${index}`} key={`free-${index}`} className="border-b-2">
+                                      <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
+                                          <div className="flex items-center gap-3">
+                                              <Wand2 className="h-6 w-6 text-accent" />
+                                              {section.title}
+                                          </div>
+                                      </AccordionTrigger>
+                                      <AccordionContent className="pt-2 pb-6 px-6">
+                                      <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
+                                          {section.analysis && (
+                                          <div className="space-y-2">
+                                              <h4 className="font-semibold text-muted-foreground text-base">Analisis:</h4>
+                                              <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
+                                          </div>
+                                          )}
+                                          {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
+                                            <div className="space-y-2">
+                                              <h4 className="font-semibold text-muted-foreground text-base">Saran Aksi:</h4>
+                                              <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
+                                                {section.actionPoint}
+                                              </p>
+                                            </div>
+                                          )}
+                                      </div>
+                                      </AccordionContent>
+                                  </AccordionItem>
+                              ))}
+                              
+                              {isUnlocked && lockedSections?.map((section, index) => (
+                                  <AccordionItem value={`item-locked-${index}`} key={`locked-${index}`} className={index === lockedSections.length - 1 ? "border-b-0" : "border-b-2"}>
+                                      <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10">
+                                          <div className="flex items-center gap-3">
+                                              <Wand2 className="h-6 w-6 text-accent" />
+                                              {section.title}
+                                          </div>
+                                      </AccordionTrigger>
+                                      <AccordionContent className="pt-2 pb-6 px-6">
+                                          <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
+                                               {section.analysis && (
+                                                <div className="space-y-2">
+                                                    <h4 className="font-semibold text-muted-foreground text-base">Analisis:</h4>
+                                                    <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
+                                                </div>
+                                                )}
+                                                {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
+                                                <div className="space-y-2">
+                                                    <h4 className="font-semibold text-muted-foreground text-base">Saran Aksi:</h4>
+                                                    <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
+                                                    {section.actionPoint}
+                                                    </p>
+                                                </div>
+                                                )}
+                                          </div>
+                                      </AccordionContent>
+                                  </AccordionItem>
+                              ))}
+                          </Accordion>
+
+                          {!isUnlocked && (
+                            <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-4">
+                               <div className="flex justify-center">
+                                    {lockedSections?.map((section, index) => (
+                                      <div key={`lock-icon-${index}`} className={cn("flex items-center gap-2 p-2 rounded-lg bg-card border-2 -ml-3 first:ml-0", {'z-10': index === 1, 'z-20': index === 2})}>
+                                        <Lock className="h-5 w-5 text-muted-foreground" />
+                                        <p className="font-semibold text-sm hidden sm:block">{section.title}</p>
+                                      </div>
+                                    ))}
+                               </div>
+
+                                <h3 className="text-2xl font-bold font-display text-foreground">Buka Laporan Lengkap!</h3>
+                                <p className="text-muted-foreground max-w-md mx-auto">
+                                    Dapatkan analisis mendalam untuk semua bagian CV-mu dan tingkatkan peluangmu diterima kerja.
+                                </p>
+                                <Button onClick={handleUnlock} size="lg" className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
+                                    <Sparkles className="mr-2 h-5 w-5" /> Buka Laporan - Rp5.000
+                                </Button>
+                            </div>
+                          )}
+
+                        </div>
+                      ) : (
+                        <Card className="rounded-xl border-2 shadow-retro max-w-3xl mx-auto lg:col-span-2">
+                            <CardContent className="p-8 text-center space-y-4 pt-8">
+                                <AlertTriangle className="h-10 w-10 text-destructive mx-auto" />
+                                <h2 className="text-3xl font-bold font-display">Analisis Gagal</h2>
+                                <p className="text-muted-foreground">
+                                  Maaf, AI tidak dapat menganalisis CV ini. Mungkin formatnya tidak biasa atau file-nya rusak. Coba unggah file PDF lain.
+                                </p>
+                            </CardContent>
+                        </Card>
+                      )}
+                    </>
+                  )}
+                </div>
+            )}
             
            <div className="border-b-2" />
            
