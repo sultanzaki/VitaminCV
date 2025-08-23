@@ -40,7 +40,9 @@ export async function getDb() {
     // To avoid dropping the table on every server hot-reload in dev,
     // we'll check if the new table structure is in place.
     const tableInfo = await newDb.get("PRAGMA table_info(vouchers)");
-    if (!tableInfo || !tableInfo.columns.find((c: any) => c.name === 'usage_count')) {
+
+    // This is the fix: check if tableInfo exists before accessing its columns.
+    if (!tableInfo || !tableInfo.columns?.find((c: any) => c.name === 'usage_count')) {
         await setup(newDb);
     }
 
