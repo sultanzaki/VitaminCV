@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Lightbulb, Upload, Bot, Award, Heart, MessageSquare } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Lightbulb, Upload, Bot, Award, Heart, MessageSquare, ArrowDown } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
@@ -240,12 +240,20 @@ export default function Home() {
       />
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-40 md:pt-48 animate-fade-in">
         <div className="w-full max-w-6xl space-y-24">
-          <div className="text-center space-y-4">
+          <div className="text-center space-y-6">
               <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
               <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
                 Dapatkan feedback dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat dan mudah!
               </p>
+              <div className="pt-4">
+                <Button onClick={() => scrollToSection(uploadRef)} size="lg" className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Mulai Analisis
+                </Button>
+              </div>
           </div>
+
+          <div className="border-b-2" />
           
           <div className="w-full max-w-4xl mx-auto">
               <div className="text-center space-y-4 mb-12">
@@ -507,3 +515,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
