@@ -7,17 +7,24 @@ import { getDb } from '@/lib/db';
 export async function GET() {
     try {
         const db = await getDb();
+        
+        // Query for transaction data
         const totalTransactionsResult = await db.get('SELECT COUNT(*) as count, SUM(amount) as total FROM transactions WHERE status = ?', 'success');
+        
+        // Query for voucher usage data
         const totalVouchersUsedResult = await db.get('SELECT SUM(usage_count) as total FROM vouchers');
         
         const totalTransactions = totalTransactionsResult?.count || 0;
-        // The result for a SUM query on an empty table is `null`, so we must handle it.
+        const totalRevenue = totalTransactionsResult?.total || 0;
+
+        // The result of SUM on an empty table is an object with a null value, e.g., { 'SUM(usage_count)': null }.
+        // We must safely access this and default to 0.
         const totalVouchersUsed = totalVouchersUsedResult?.total || 0;
 
         return NextResponse.json({
             totalTransactions,
-            totalRevenue: totalTransactionsResult?.total || 0,
-            totalVouchersUsed,
+            totalRevenue: totalRevenue,
+            totalVouchersUsed: totalVouchersUsed,
             totalServicesUsed: totalTransactions + totalVouchersUsed,
         });
 
@@ -26,5 +33,3 @@ export async function GET() {
         return NextResponse.json({ error: 'Failed to retrieve admin statistics' }, { status: 500 });
     }
 }
-
-    
