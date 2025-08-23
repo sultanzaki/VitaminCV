@@ -72,7 +72,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
-      <Navbar showLinks={false} />
+      <Navbar />
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-40 md:pt-48 animate-fade-in">
         <div className="w-full max-w-6xl space-y-24">
           <div className="text-center space-y-6">

@@ -304,7 +304,7 @@ export default function AnalyzePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
-      <Navbar showLinks={showResults} onUploadClick={() => uploadRef.current?.scrollIntoView({ behavior: 'smooth'})} onAnalysisClick={() => analysisRef.current?.scrollIntoView({ behavior: 'smooth'})}/>
+      <Navbar />
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-40 md:pt-48 animate-fade-in">
         <div ref={uploadRef} className="w-full max-w-6xl space-y-16">
           {!showResults ? (
