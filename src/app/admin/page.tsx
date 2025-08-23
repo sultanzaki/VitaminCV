@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { DollarSign, List, Ticket, CheckCircle, XCircle, Trash2, Edit, UserCheck, BarChart2 } from 'lucide-react';
+import { DollarSign, List, Ticket, CheckCircle, XCircle, Trash2, Edit, UserCheck, BarChart2, Loader2 } from 'lucide-react';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 
@@ -30,10 +30,12 @@ interface Voucher {
 export default function AdminPage() {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
+    const [authError, setAuthError] = useState('');
+    const [pageIsLoading, setPageIsLoading] = useState(true);
+
     const [stats, setStats] = useState<AdminStats | null>(null);
     const [vouchers, setVouchers] = useState<Voucher[]>([]);
+    const [dataError, setDataError] = useState('');
     
     // State for creating vouchers
     const [newVoucherCode, setNewVoucherCode] = useState('');
@@ -52,8 +54,8 @@ export default function AdminPage() {
 
     const handleLogin = async (e: FormEvent) => {
         e.preventDefault();
-        setError('');
-        setIsLoading(true);
+        setAuthError('');
+        setPageIsLoading(true);
 
         try {
             const response = await fetch('/api/admin/login', {
@@ -65,47 +67,53 @@ export default function AdminPage() {
             if (response.ok) {
                 setIsAuthenticated(true);
             } else {
-                setError('Password salah. Silakan coba lagi.');
+                setAuthError('Password salah. Silakan coba lagi.');
             }
         } catch (err) {
-            setError('Terjadi kesalahan saat mencoba login.');
+            setAuthError('Terjadi kesalahan saat mencoba login.');
         } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const fetchVouchers = async () => {
-        try {
-            const response = await fetch('/api/admin/vouchers');
-            if (response.ok) {
-                const data = await response.json();
-                setVouchers(data);
-            }
-        } catch (err) {
-            console.error('Gagal memuat data voucher.');
+            setPageIsLoading(false);
         }
     };
     
     useEffect(() => {
         if (isAuthenticated) {
-            const fetchStats = async () => {
-                setIsLoading(true);
+            const fetchAdminData = async () => {
+                setPageIsLoading(true);
+                setDataError('');
                 try {
-                    const response = await fetch('/api/admin/stats');
-                    if (response.ok) {
-                        const data = await response.json();
-                        setStats(data);
+                    const [statsResponse, vouchersResponse] = await Promise.all([
+                        fetch('/api/admin/stats'),
+                        fetch('/api/admin/vouchers')
+                    ]);
+
+                    if (statsResponse.ok) {
+                        const statsData = await statsResponse.json();
+                        setStats(statsData);
                     } else {
-                        setError('Gagal memuat data admin.');
+                        throw new Error('Gagal memuat data statistik.');
                     }
+
+                    if (vouchersResponse.ok) {
+                        const vouchersData = await vouchersResponse.json();
+                        setVouchers(vouchersData);
+                    } else {
+                        throw new Error('Gagal memuat data voucher.');
+                    }
+
                 } catch (err) {
-                    setError('Terjadi kesalahan saat memuat data.');
+                    if (err instanceof Error) {
+                        setDataError(err.message);
+                    } else {
+                        setDataError('Terjadi kesalahan saat memuat data admin.');
+                    }
                 } finally {
-                    setIsLoading(false);
+                    setPageIsLoading(false);
                 }
             };
-            fetchStats();
-            fetchVouchers();
+            fetchAdminData();
+        } else {
+            setPageIsLoading(false);
         }
     }, [isAuthenticated]);
 
@@ -128,7 +136,7 @@ export default function AdminPage() {
                 setVoucherMessage(`Voucher "${data.code}" berhasil dibuat!`);
                 setNewVoucherCode('');
                 setNewVoucherQuota(1);
-                setVouchers(prev => [data, ...prev]);
+                setVouchers(prev => [data, ...prev].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
             } else {
                 setVoucherMessage(`Error: ${data.error}`);
             }
@@ -208,10 +216,10 @@ export default function AdminPage() {
                                 placeholder="Masukkan password admin"
                                 className="text-center"
                             />
-                            <Button type="submit" className="w-full shadow-retro-sm" disabled={isLoading}>
-                                {isLoading ? 'Memverifikasi...' : 'Masuk'}
+                            <Button type="submit" className="w-full shadow-retro-sm" disabled={pageIsLoading}>
+                                {pageIsLoading ? 'Memverifikasi...' : 'Masuk'}
                             </Button>
-                            {error && <p className="text-sm text-center text-destructive">{error}</p>}
+                            {authError && <p className="text-sm text-center text-destructive">{authError}</p>}
                         </form>
                     </CardContent>
                 </Card>
@@ -230,8 +238,12 @@ export default function AdminPage() {
                             <p className="text-muted-foreground mt-2">Ringkasan aktivitas dan manajemen voucher di CV Buddy.</p>
                         </div>
 
-                        {isLoading ? (
-                            <p className="text-center">Memuat data statistik...</p>
+                        {pageIsLoading ? (
+                            <div className="flex justify-center items-center p-16">
+                                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                            </div>
+                        ) : dataError ? (
+                           <p className="text-center text-destructive">{dataError}</p>
                         ) : stats ? (
                             <>
                                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
