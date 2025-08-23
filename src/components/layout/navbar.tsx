@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { ThemeToggle } from './theme-toggle';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -30,45 +31,48 @@ export function Navbar() {
           CV Buddy
         </Link>
         
-        <div className="md:hidden">
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="border-2 shadow-retro-sm data-[state=open]:bg-accent data-[state=open]:text-accent-foreground">
-                      <Menu className="h-6 w-6" />
-                      <span className="sr-only">Open menu</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuItem asChild className="text-base gap-2 p-2">
-                        <Link href="/analyze"><Sparkles className="h-4 w-4" /> Analisis CV</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleScroll('how-it-works')} className="text-base gap-2 p-2">
-                        <Bot className="h-4 w-4" /> Cara Kerja
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleScroll('features')} className="text-base gap-2 p-2">
-                        <Award className="h-4 w-4" /> Fitur
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleScroll('faq')} className="text-base gap-2 p-2">
-                        <Lightbulb className="h-4 w-4" /> Tanya Jawab
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-        </div>
-        <div className="hidden md:flex items-center gap-4">
-           <Link href="/analyze">
-                <Button variant="ghost" className="text-lg font-semibold">
-                    Analisis CV
+        <div className="flex items-center gap-2">
+            <div className="md:hidden">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="border-2 shadow-retro-sm data-[state=open]:bg-accent data-[state=open]:text-accent-foreground">
+                          <Menu className="h-6 w-6" />
+                          <span className="sr-only">Open menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuItem asChild className="text-base gap-2 p-2">
+                            <Link href="/analyze"><Sparkles className="h-4 w-4" /> Analisis CV</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleScroll('how-it-works')} className="text-base gap-2 p-2">
+                            <Bot className="h-4 w-4" /> Cara Kerja
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleScroll('features')} className="text-base gap-2 p-2">
+                            <Award className="h-4 w-4" /> Fitur
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleScroll('faq')} className="text-base gap-2 p-2">
+                            <Lightbulb className="h-4 w-4" /> Tanya Jawab
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+            </div>
+            <div className="hidden md:flex items-center gap-4">
+               <Link href="/analyze">
+                    <Button variant="ghost" className="text-lg font-semibold">
+                        Analisis CV
+                    </Button>
+                </Link>
+                <Button onClick={() => handleScroll('how-it-works')} variant="ghost" className="text-lg font-semibold">
+                    Cara Kerja
                 </Button>
-            </Link>
-            <Button onClick={() => handleScroll('how-it-works')} variant="ghost" className="text-lg font-semibold">
-                Cara Kerja
-            </Button>
-            <Button onClick={() => handleScroll('features')} variant="ghost" className="text-lg font-semibold">
-                Fitur
-            </Button>
-            <Button onClick={() => handleScroll('faq')} variant="ghost" className="text-lg font-semibold">
-                Tanya Jawab
-            </Button>
+                <Button onClick={() => handleScroll('features')} variant="ghost" className="text-lg font-semibold">
+                    Fitur
+                </Button>
+                <Button onClick={() => handleScroll('faq')} variant="ghost" className="text-lg font-semibold">
+                    Tanya Jawab
+                </Button>
+            </div>
+            <ThemeToggle />
         </div>
       </nav>
     </header>
