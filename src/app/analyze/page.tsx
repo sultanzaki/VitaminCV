@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Download, Lock, RefreshCcw } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Download, Lock, RefreshCcw, Ticket } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
@@ -67,6 +67,8 @@ export default function AnalyzePage() {
   const [error, setError] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [voucherCode, setVoucherCode] = useState('');
+  const [voucherMessage, setVoucherMessage] = useState({ type: '', text: '' });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentOrderId = useRef<string | null>(null);
 
@@ -110,6 +112,8 @@ export default function AnalyzePage() {
       setError(null);
       setShowResults(false);
       setIsUnlocked(false);
+      setVoucherCode('');
+      setVoucherMessage({ type: '', text: '' });
     }
   }
 
@@ -250,6 +254,30 @@ export default function AnalyzePage() {
             setIsPaying(false);
         }
     };
+    
+    const handleRedeemVoucher = async () => {
+        setVoucherMessage({ type: '', text: '' });
+        if (!voucherCode.trim()) {
+            setVoucherMessage({ type: 'error', text: 'Kode voucher tidak boleh kosong.'});
+            return;
+        }
+        try {
+            const response = await fetch('/api/vouchers/redeem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: voucherCode.trim() }),
+            });
+            const data = await response.json();
+            if (response.ok) {
+                setVoucherMessage({ type: 'success', text: 'Voucher berhasil digunakan! Laporan lengkap terbuka.'});
+                setIsUnlocked(true);
+            } else {
+                 setVoucherMessage({ type: 'error', text: data.error });
+            }
+        } catch (e) {
+            setVoucherMessage({ type: 'error', text: 'Gagal menggunakan voucher.' });
+        }
+    };
 
 
   const handleReset = () => {
@@ -259,6 +287,8 @@ export default function AnalyzePage() {
     setShowResults(false);
     setIsUnlocked(false);
     setError(null);
+    setVoucherCode('');
+    setVoucherMessage({ type: '', text: '' });
     if (fileInputRef.current) {
         fileInputRef.current.value = "";
     }
@@ -333,7 +363,7 @@ export default function AnalyzePage() {
                     <p className="text-muted-foreground text-lg max-w-3xl mx-auto mt-4">
                         Berikut adalah laporan lengkap dari AI untuk CV yang kamu unggah.
                     </p>
-                    <Button onClick={handleReset} variant="outline" className="mt-6 rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1 bg-background">
+                    <Button onClick={handleReset} variant="outline" className="mt-6 rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1 bg-background border-border">
                         <RefreshCcw className="mr-2 h-5 w-5" /> Analisis CV Lain
                     </Button>
                 </div>
@@ -427,6 +457,7 @@ export default function AnalyzePage() {
                           </Accordion>
 
                           {!isUnlocked && (
+                            <>
                              <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-4">
                                 <div className="flex justify-center -space-x-4">
                                     {analysisSections?.slice(1, 4).map((section, index) => (
@@ -453,6 +484,28 @@ export default function AnalyzePage() {
                                     </Button>
                                 </div>
                             </div>
+                            
+                            <div className="p-6 rounded-xl border-2 shadow-retro bg-card/50 text-center space-y-4">
+                                <h3 className="text-xl font-bold font-display text-foreground">Punya Voucher?</h3>
+                                <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                                  <Input 
+                                      type="text" 
+                                      placeholder="Masukkan kode voucher"
+                                      value={voucherCode}
+                                      onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                                      className="max-w-xs text-center"
+                                  />
+                                  <Button onClick={handleRedeemVoucher} className="shadow-retro-sm">
+                                      <Ticket className="mr-2 h-5 w-5" /> Gunakan
+                                  </Button>
+                                </div>
+                                {voucherMessage.text && (
+                                  <p className={`text-sm font-medium ${voucherMessage.type === 'success' ? 'text-green-600' : 'text-destructive'}`}>
+                                    {voucherMessage.text}
+                                  </p>
+                                )}
+                            </div>
+                            </>
                           )}
                           
                           {isUnlocked && analysis && (

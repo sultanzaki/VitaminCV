@@ -21,6 +21,16 @@ export async function getDb() {
       )
     `);
 
+    // Create the vouchers table if it doesn't exist
+    await newDb.exec(`
+      CREATE TABLE IF NOT EXISTS vouchers (
+        code TEXT PRIMARY KEY,
+        is_used BOOLEAN NOT NULL DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        used_at DATETIME
+      )
+    `);
+
     db = newDb;
   }
   return db;
