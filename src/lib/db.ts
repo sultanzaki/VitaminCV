@@ -15,12 +15,11 @@ async function setup(db: Database) {
     );
   `);
 
-  // Drop old voucher table if it exists to avoid conflicts
-  await db.exec('DROP TABLE IF EXISTS _vouchers_old');
-
-  // Vouchers table with quota system
+  // Vouchers table with quota system - This ensures the schema is correct.
+  // By dropping the old table, we force a recreation with the correct columns.
+  await db.exec('DROP TABLE IF EXISTS vouchers');
   await db.exec(`
-    CREATE TABLE IF NOT EXISTS vouchers (
+    CREATE TABLE vouchers (
       code TEXT PRIMARY KEY,
       quota INTEGER NOT NULL DEFAULT 1,
       usage_count INTEGER NOT NULL DEFAULT 0,
@@ -37,11 +36,15 @@ export async function getDb() {
       driver: sqlite3.Database,
     });
     
-    await setup(newDb);
+    // We only need to run the setup once. 
+    // To avoid dropping the table on every server hot-reload in dev,
+    // we'll check if the new table structure is in place.
+    const tableInfo = await newDb.get("PRAGMA table_info(vouchers)");
+    if (!tableInfo || !tableInfo.columns.find((c: any) => c.name === 'usage_count')) {
+        await setup(newDb);
+    }
 
     db = newDb;
   }
   return db;
 }
-
-    

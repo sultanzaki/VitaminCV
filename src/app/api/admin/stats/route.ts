@@ -19,7 +19,7 @@ export async function GET() {
 
         // The result of SUM on an empty table is an object with a null value, e.g., { 'SUM(usage_count)': null }.
         // We must safely access this and default to 0.
-        const totalVouchersUsed = totalVouchersUsedResult?.['SUM(usage_count)'] || 0;
+        const totalVouchersUsed = totalVouchersUsedResult?.['total'] || 0;
 
 
         return NextResponse.json({
@@ -35,5 +35,3 @@ export async function GET() {
         return NextResponse.json({ error: `Failed to retrieve admin statistics: ${errorMessage}` }, { status: 500 });
     }
 }
-
-    
