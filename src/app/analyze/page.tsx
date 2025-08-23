@@ -251,7 +251,7 @@ export default function AnalyzePage() {
                     <p className="text-muted-foreground text-lg max-w-3xl mx-auto mt-4">
                         Berikut adalah laporan lengkap dari AI untuk CV yang kamu unggah.
                     </p>
-                    <Button onClick={handleReset} variant="outline" className="mt-6 rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
+                    <Button onClick={handleReset} variant="outline" className="mt-6 rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1 bg-background">
                         <RefreshCcw className="mr-2 h-5 w-5" /> Analisis CV Lain
                     </Button>
                 </div>
