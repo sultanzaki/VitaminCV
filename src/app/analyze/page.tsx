@@ -8,12 +8,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Download, Lock } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Download, Lock, RefreshCcw } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
 import { cn } from "@/lib/utils";
 import { ReportPDF } from "@/components/layout/report-pdf";
+import { Footer } from "@/components/layout/footer";
 
 const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   ssr: false,
@@ -169,6 +170,20 @@ export default function AnalyzePage() {
       setIsUnlocked(true);
   };
 
+  const handleReset = () => {
+    setFile(null);
+    setFileUrl(null);
+    setAnalysis(null);
+    setShowResults(false);
+    setIsUnlocked(false);
+    setError(null);
+    if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+    }
+    uploadRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+
   const analysisSections = analysis?.analysisReport;
 
   return (
@@ -176,59 +191,71 @@ export default function AnalyzePage() {
       <Navbar showLinks={!!file} onUploadClick={() => uploadRef.current?.scrollIntoView({ behavior: 'smooth'})} onAnalysisClick={() => analysisRef.current?.scrollIntoView({ behavior: 'smooth'})}/>
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-40 md:pt-48 animate-fade-in">
         <div ref={uploadRef} className="w-full max-w-6xl space-y-16">
-          <div className="text-center space-y-6">
-              <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Analisis CV-mu</h1>
-              <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
-                Upload CV-mu dalam format PDF untuk mendapatkan analisis mendalam dari AI.
-              </p>
-          </div>
+          {!showResults ? (
+            <>
+              <div className="text-center space-y-6">
+                  <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Analisis CV-mu</h1>
+                  <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
+                    Upload CV-mu dalam format PDF untuk mendapatkan analisis mendalam dari AI.
+                  </p>
+              </div>
 
-          <div>
-            <Card className="w-full shadow-retro border-2 rounded-xl max-w-2xl mx-auto">
-                <CardContent className="p-6 md:p-8 pt-6">
-                  {error && !isLoading && (
-                    <Alert variant="destructive" className="mb-6 border-2 shadow-retro-sm">
-                      <AlertTriangle className="h-4 w-4" />
-                      <AlertTitle>Waduh, Error!</AlertTitle>
-                      <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                  )}
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                     <div 
-                        className={`relative flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors
-                          ${isDragging ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/50'}`
-                        }
-                        onDragEnter={handleDragEnter}
-                        onDragOver={handleDragEnter}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        <FileUp className={`w-12 h-12 mb-4 text-muted-foreground transition-colors ${isDragging ? 'text-primary' : ''}`} />
-                        <p className="mb-2 text-lg font-semibold text-foreground">Klik atau <span className="text-primary">Seret File</span> ke Sini</p>
-                        <p className="text-xs text-muted-foreground">Hanya PDF, Maksimal 5MB</p>
-                        <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
-                     </div>
-                     {file && <p className="text-sm text-center text-muted-foreground pt-1">Nama File: {file.name}</p>}
+              <div>
+                <Card className="w-full shadow-retro border-2 rounded-xl max-w-2xl mx-auto">
+                    <CardContent className="p-6 md:p-8 pt-6">
+                      {error && !isLoading && (
+                        <Alert variant="destructive" className="mb-6 border-2 shadow-retro-sm">
+                          <AlertTriangle className="h-4 w-4" />
+                          <AlertTitle>Waduh, Error!</AlertTitle>
+                          <AlertDescription>{error}</AlertDescription>
+                        </Alert>
+                      )}
+                      <form onSubmit={handleSubmit} className="space-y-6">
+                         <div 
+                            className={`relative flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors
+                              ${isDragging ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/50'}`
+                            }
+                            onDragEnter={handleDragEnter}
+                            onDragOver={handleDragEnter}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                            onClick={() => fileInputRef.current?.click()}
+                          >
+                            <FileUp className={`w-12 h-12 mb-4 text-muted-foreground transition-colors ${isDragging ? 'text-primary' : ''}`} />
+                            <p className="mb-2 text-lg font-semibold text-foreground">Klik atau <span className="text-primary">Seret File</span> ke Sini</p>
+                            <p className="text-xs text-muted-foreground">Hanya PDF, Maksimal 5MB</p>
+                            <Input id="resume-upload" type="file" accept=".pdf" onChange={handleFileChange} className="hidden" ref={fileInputRef}/>
+                         </div>
+                         {file && <p className="text-sm text-center text-muted-foreground pt-1">Nama File: {file.name}</p>}
 
-                    <Button type="submit" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" size="lg" disabled={!file || isLoading}>
-                        {isLoading ? (
-                            <>
-                                <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Menganalisis...
-                            </>
-                        ) : (
-                            <>
-                                <Sparkles className="mr-2 h-5 w-5" /> Analisis CV-ku!
-                            </>
-                        )}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </div>
-
-            {showResults && (
+                        <Button type="submit" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" size="lg" disabled={!file || isLoading}>
+                            {isLoading ? (
+                                <>
+                                    <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Menganalisis...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="mr-2 h-5 w-5" /> Analisis CV-ku!
+                                </>
+                            )}
+                        </Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+                </div>
+              </>
+            ) : (
               <div ref={analysisRef} className="scroll-mt-24">
+                <div className="text-center mb-12">
+                     <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Hasil Analisismu</h1>
+                    <p className="text-muted-foreground text-lg max-w-3xl mx-auto mt-4">
+                        Berikut adalah laporan lengkap dari AI untuk CV yang kamu unggah.
+                    </p>
+                    <Button onClick={handleReset} variant="outline" className="mt-6 rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
+                        <RefreshCcw className="mr-2 h-5 w-5" /> Analisis CV Lain
+                    </Button>
+                </div>
+
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                   
                   {fileUrl && (
@@ -355,6 +382,7 @@ export default function AnalyzePage() {
             )}
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

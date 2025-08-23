@@ -92,7 +92,7 @@ export default function Home() {
 
           <div className="border-b-2" />
           
-          <div className="w-full max-w-4xl mx-auto">
+          <div id="how-it-works" className="w-full max-w-4xl mx-auto scroll-mt-24">
               <div className="text-center space-y-4 mb-12">
                   <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Cara Kerjanya Simpel!</h2>
                   <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
@@ -126,7 +126,7 @@ export default function Home() {
           
           <div className="border-b-2" />
 
-           <div className="w-full max-w-4xl mx-auto">
+           <div id="features" className="w-full max-w-4xl mx-auto scroll-mt-24">
               <div className="text-center space-y-4 mb-12">
                   <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Fitur Unggulan Kami</h2>
                   <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
@@ -181,7 +181,7 @@ export default function Home() {
 
           <div className="border-b-2" />
           
-          <div className="w-full max-w-3xl mx-auto">
+          <div id="faq" className="w-full max-w-3xl mx-auto scroll-mt-24">
               <div className="text-center space-y-4">
                   <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Tanya Jawab</h2>
                   <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
