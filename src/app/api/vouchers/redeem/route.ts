@@ -17,12 +17,12 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Voucher tidak valid.' }, { status: 404 });
         }
 
-        if (voucher.is_used) {
-            return NextResponse.json({ error: 'Voucher sudah pernah digunakan.' }, { status: 400 });
+        if (voucher.usage_count >= voucher.quota) {
+            return NextResponse.json({ error: 'Voucher sudah habis atau kedaluwarsa.' }, { status: 400 });
         }
         
         await db.run(
-            'UPDATE vouchers SET is_used = 1, used_at = CURRENT_TIMESTAMP WHERE code = ?',
+            'UPDATE vouchers SET usage_count = usage_count + 1 WHERE code = ?',
             code.toUpperCase()
         );
 
