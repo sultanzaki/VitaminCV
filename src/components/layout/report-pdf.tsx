@@ -20,121 +20,115 @@ export function ReportPDF({ analysis, fileName = 'cv-analysis-report', children 
         setIsGenerating(true);
         const pdf = new jsPDF('p', 'pt', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
         const margin = 40;
-        let y = 0;
+        const contentWidth = pdfWidth - margin * 2;
+        let y = margin;
 
-        // --- Helper Functions ---
-        const addWrappedText = (text: string, x: number, startY: number, maxWidth: number, options: any = {}) => {
-            const lines = pdf.splitTextToSize(text, maxWidth);
-            pdf.text(lines, x, startY, options);
-            return startY + (lines.length * (options.fontSize || 12) * 1.2);
-        };
-        
-        const checkPageBreak = (currentY: number, requiredHeight: number) => {
-            if (currentY + requiredHeight > pdf.internal.pageSize.getHeight() - margin) {
+        const checkPageBreak = (currentY: number, requiredHeight: number = 20) => {
+            if (currentY + requiredHeight > pdfHeight - margin) {
                 pdf.addPage();
                 return margin;
             }
             return currentY;
         };
-
-        // --- Header ---
-        pdf.setFillColor(24, 32, 49); // Dark blue background
-        pdf.rect(0, 0, pdfWidth, 100, 'F');
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(28);
-        pdf.setTextColor(255, 255, 255);
-        pdf.text('Laporan Analisis CV', pdfWidth / 2, 60, { align: 'center' });
-        y = 100;
         
-        // --- Filename ---
+        // --- Header ---
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(24);
+        pdf.text('Laporan Analisis CV', pdfWidth / 2, y, { align: 'center' });
         y += 30;
+
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(10);
         pdf.setTextColor(100, 100, 100);
         pdf.text(`Laporan untuk file: ${fileName}`, margin, y);
-        y += 20;
+        y += 15;
+        pdf.text(`Tanggal Analisis: ${new Date().toLocaleDateString('id-ID')}`, margin, y);
+        y += 30;
 
+        pdf.setDrawColor(220, 220, 220);
+        pdf.line(margin, y, pdfWidth - margin, y);
+        y += 30;
+        
         // --- Rating ---
+        y = checkPageBreak(y);
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(16);
-        pdf.setTextColor(24, 32, 49);
-        pdf.text('Rating Keseluruhan', margin, y);
+        pdf.setTextColor(0, 0, 0);
+        pdf.text('Rating Keseluruhan:', margin, y);
         y += 25;
         
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(18);
         const ratingText = `${analysis.rating} / 5 Bintang`;
         const ratingColor = analysis.rating <= 2 ? '#ef4444' : analysis.rating <= 4 ? '#3b82f6' : '#f9c851';
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(20);
         pdf.setTextColor(ratingColor);
         pdf.text(ratingText, margin, y);
         y += 40;
 
-        pdf.setDrawColor(230, 230, 230);
-        pdf.line(margin, y, pdfWidth - margin, y);
-        y += 20;
-
-
         // --- Analysis Sections ---
         analysis.analysisReport.forEach((section, index) => {
-            const requiredHeight = 100; // Estimated height for a section
-            y = checkPageBreak(y, requiredHeight);
-            
-            // Section Card
-            pdf.setFillColor(250, 250, 250); // Light gray background for card
-            pdf.setDrawColor(220, 220, 220);
-            
-            let tempY = y;
-
-            // Calculate height of the card
-            let cardContentHeight = 0;
-            const titleLines = pdf.splitTextToSize(section.title, pdfWidth - (margin * 2) - 30);
-            cardContentHeight += (titleLines.length * 16 * 1.2) + 40;
-
-            const analysisLines = pdf.splitTextToSize(section.analysis, pdfWidth - (margin * 2) - 50);
-            cardContentHeight += (analysisLines.length * 11 * 1.2) + 30;
-
-            if (section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan") {
-                const actionLines = pdf.splitTextToSize(section.actionPoint.replace(/•/g, '\n•'), pdfWidth - (margin * 2) - 50);
-                cardContentHeight += (actionLines.length * 11 * 1.2) + 30;
-            }
-
-            y = checkPageBreak(y, cardContentHeight);
-
-            pdf.roundedRect(margin, y, pdfWidth - (margin * 2), cardContentHeight, 5, 5, 'FD');
-            tempY = y + 25;
+            y = checkPageBreak(y, 60);
 
             // Section Title
             pdf.setFont('helvetica', 'bold');
-            pdf.setFontSize(16);
-            pdf.setTextColor(24, 32, 49);
-            pdf.text(section.title, margin + 15, tempY);
-            tempY += 30;
-
+            pdf.setFontSize(14);
+            pdf.setTextColor(0, 0, 0);
+            const titleLines = pdf.splitTextToSize(section.title, contentWidth);
+            pdf.text(titleLines, margin, y);
+            y += (titleLines.length * 14) + 10;
+            
             // Analysis
+            y = checkPageBreak(y);
             pdf.setFont('helvetica', 'bold');
             pdf.setFontSize(11);
             pdf.setTextColor(100, 100, 100);
-            pdf.text('Analisis:', margin + 25, tempY);
-            tempY += 18;
+            pdf.text('Analisis:', margin, y);
+            y += 20;
+
             pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(11);
             pdf.setTextColor(50, 50, 50);
-            tempY = addWrappedText(section.analysis, margin + 25, tempY, pdfWidth - (margin * 2) - 50, { fontSize: 11 });
-            tempY += 20;
+            const analysisLines = pdf.splitTextToSize(section.analysis, contentWidth);
+            pdf.text(analysisLines, margin, y);
+            y += (analysisLines.length * 11 * 1.2) + 20;
 
             // Action Point
             if (section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan") {
+                y = checkPageBreak(y);
                 pdf.setFont('helvetica', 'bold');
                 pdf.setFontSize(11);
                 pdf.setTextColor(100, 100, 100);
-                pdf.text('Saran Aksi:', margin + 25, tempY);
-                tempY += 18;
+                pdf.text('Saran Aksi:', margin, y);
+                y += 20;
+
                 pdf.setFont('helvetica', 'normal');
+                pdf.setFontSize(11);
                 pdf.setTextColor(50, 50, 50);
-                tempY = addWrappedText(section.actionPoint.replace(/•/g, '\n•'), margin + 25, tempY, pdfWidth - (margin * 2) - 50, { fontSize: 11 });
+                
+                const actionItems = section.actionPoint.split(/\n-|\*|•/).filter(item => item.trim() !== '');
+
+                actionItems.forEach(item => {
+                    const trimmedItem = item.trim();
+                    if (trimmedItem) {
+                        const itemLines = pdf.splitTextToSize(trimmedItem, contentWidth - 20); // Indent for bullet
+                        y = checkPageBreak(y, itemLines.length * 11 * 1.2);
+                        pdf.text('•', margin + 10, y, { baseline: 'top' });
+                        pdf.text(itemLines, margin + 25, y, { baseline: 'top' });
+                        y += (itemLines.length * 11 * 1.2) + 5;
+                    }
+                });
             }
             
-            y += cardContentHeight + 20; // Space between sections
+            // Add a separator line if it's not the last section
+            if (index < analysis.analysisReport.length - 1) {
+              y += 20;
+              y = checkPageBreak(y);
+              pdf.setDrawColor(240, 240, 240);
+              pdf.line(margin, y, pdfWidth - margin, y);
+              y += 20;
+            }
         });
 
         // --- Footer ---
@@ -143,8 +137,9 @@ export function ReportPDF({ analysis, fileName = 'cv-analysis-report', children 
             pdf.setPage(i);
             pdf.setFontSize(8);
             pdf.setTextColor(150, 150, 150);
-            pdf.text(`Dihasilkan oleh CV Buddy - ${new Date().toLocaleDateString('id-ID')}`, pdfWidth / 2, pdf.internal.pageSize.getHeight() - 20, { align: 'center' });
-             pdf.text(`Halaman ${i} dari ${pageCount}`, pdf.internal.pageSize.getWidth() - margin, pdf.internal.pageSize.getHeight() - 20);
+            const footerY = pdf.internal.pageSize.getHeight() - 20;
+            pdf.text(`Dihasilkan oleh CV Buddy`, margin, footerY);
+            pdf.text(`Halaman ${i} dari ${pageCount}`, pdfWidth - margin, footerY, { align: 'right' });
         }
 
         // --- Save PDF ---
