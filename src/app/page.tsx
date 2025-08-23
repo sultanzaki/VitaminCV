@@ -7,12 +7,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Lightbulb } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Lightbulb, Upload, Bot, Award, Heart, MessageSquare } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
 import { cn } from "@/lib/utils";
 import { Footer } from "@/components/layout/footer";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   ssr: false,
@@ -37,9 +38,9 @@ const RatingCard = ({ rating }: { rating: number }) => {
 
     return (
         <Card className={cn("shadow-retro border-2", ratingBg)}>
-            <CardContent className={cn("p-4 text-center space-y-2 pt-4", ratingColor)}>
+             <CardContent className={cn("p-4 text-center space-y-2 pt-4", ratingColor)}>
                 <StarRating rating={rating} />
-                <p className="font-bold text-2xl">{rating}/5</p>
+                <p className="font-bold text-2xl">{rating}/5}</p>
                 <p className="text-sm font-medium text-foreground/80">
                     {rating <= 2 ? "Butuh Banyak Peningkatan" : rating <= 4 ? "Sudah Bagus!" : "CV Keren Banget!"}
                 </p>
@@ -64,6 +65,45 @@ const qnaData = [
     {
         question: "Bagaimana cara menulis deskripsi pengalaman kerja yang baik?",
         answer: "Gunakan metode STAR (Situation, Task, Action, Result). Jelaskan tugasmu, aksi yang kamu ambil, dan hasil yang kamu capai (idealnya dengan angka). Contoh: 'Meningkatkan engagement media sosial sebesar 25% dalam 3 bulan dengan membuat konten interaktif dan jadwal posting yang konsisten.'"
+    }
+]
+
+const features = [
+    {
+        icon: <Bot className="h-10 w-10 text-accent" />,
+        title: "Analisis AI Cerdas",
+        description: "Dapatkan feedback mendalam tentang setiap bagian CV-mu, mulai dari info kontak hingga pengalaman kerja."
+    },
+    {
+        icon: <Award className="h-10 w-10 text-accent" />,
+        title: "Saran ATS-Friendly",
+        description: "Pastikan CV-mu lolos saringan awal sistem pelacakan pelamar (ATS) dengan saran yang terbukti efektif."
+    },
+    {
+        icon: <Sparkles className="h-10 w-10 text-accent" />,
+        title: "Rating & Skor Instan",
+        description: "Lihat kualitas CV-mu dalam sekejap dengan sistem rating bintang yang mudah dipahami dan memotivasi."
+    }
+]
+
+const testimonials = [
+    {
+        name: "Budi Santoso",
+        role: "Mahasiswa Tingkat Akhir",
+        avatar: "https://placehold.co/100x100.png",
+        comment: "CV Buddy ngebantu banget! Aku jadi tahu apa aja yang perlu diperbaiki di CV-ku. Fitur analisisnya keren dan sarannya mudah diikuti."
+    },
+    {
+        name: "Citra Lestari",
+        role: "Fresh Graduate",
+        avatar: "https://placehold.co/100x100.png",
+        comment: "Awalnya bingung kenapa lamaranku sering ditolak. Setelah pakai CV Buddy, aku sadar CV-ku nggak ATS-friendly. Sekarang jadi lebih pede!"
+    },
+    {
+        name: "Agung Wijaya",
+        role: "Pencari Magang",
+        avatar: "https://placehold.co/100x100.png",
+        comment: "UI-nya seru dan nggak ngebosenin. Prosesnya juga cepet banget. Highly recommended buat mahasiswa yang lagi nyari kerja pertama."
     }
 ]
 
@@ -199,13 +239,47 @@ export default function Home() {
         showLinks={!!file}
       />
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-40 md:pt-48 animate-fade-in">
-        <div className="w-full max-w-6xl space-y-12">
+        <div className="w-full max-w-6xl space-y-24">
           <div className="text-center space-y-4">
               <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
               <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
                 Dapatkan feedback dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat dan mudah!
               </p>
           </div>
+          
+          <div className="w-full max-w-4xl mx-auto">
+              <div className="text-center space-y-4 mb-12">
+                  <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Cara Kerjanya Simpel!</h2>
+                  <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                      Hanya dalam 3 langkah mudah, CV-mu siap jadi yang terbaik.
+                  </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                  <div className="space-y-4">
+                      <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 border-2 border-primary shadow-retro-sm mb-4">
+                          <Upload className="h-10 w-10 text-primary" />
+                      </div>
+                      <h3 className="text-2xl font-bold font-display">1. Upload CV</h3>
+                      <p className="text-muted-foreground">Seret atau pilih file PDF CV-mu yang ingin dianalisis.</p>
+                  </div>
+                   <div className="space-y-4">
+                      <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 border-2 border-primary shadow-retro-sm mb-4">
+                          <Bot className="h-10 w-10 text-primary" />
+                      </div>
+                      <h3 className="text-2xl font-bold font-display">2. Analisis AI</h3>
+                      <p className="text-muted-foreground">AI kami akan menganalisis CV-mu secara mendalam.</p>
+                  </div>
+                   <div className="space-y-4">
+                      <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 border-2 border-primary shadow-retro-sm mb-4">
+                          <Heart className="h-10 w-10 text-primary" />
+                      </div>
+                      <h3 className="text-2xl font-bold font-display">3. Dapatkan Hasil</h3>
+                      <p className="text-muted-foreground">Lihat laporan lengkap dan saran perbaikan untuk CV-mu.</p>
+                  </div>
+              </div>
+          </div>
+          
+          <div className="border-b-2" />
 
           <div ref={uploadRef} className="scroll-mt-24">
             <Card className="w-full shadow-retro border-2 rounded-xl max-w-2xl mx-auto">
@@ -344,6 +418,61 @@ export default function Home() {
               </div>
           </div>
             
+           <div className="border-b-2" />
+           
+            <div className="w-full max-w-4xl mx-auto">
+              <div className="text-center space-y-4 mb-12">
+                  <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Fitur Unggulan Kami</h2>
+                  <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                      Semua yang kamu butuhkan untuk membuat CV yang sempurna.
+                  </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  {features.map((feature, index) => (
+                      <Card key={index} className="shadow-retro border-2 text-center">
+                          <CardContent className="p-8 space-y-4 pt-8">
+                              <div className="inline-flex items-center justify-center w-20 h-20 rounded-xl bg-accent/10 mb-4">
+                                {feature.icon}
+                              </div>
+                              <h3 className="text-2xl font-bold font-display">{feature.title}</h3>
+                              <p className="text-muted-foreground">{feature.description}</p>
+                          </CardContent>
+                      </Card>
+                  ))}
+              </div>
+            </div>
+
+            <div className="border-b-2" />
+            
+            <div className="w-full max-w-4xl mx-auto">
+                <div className="text-center space-y-4 mb-12">
+                    <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Kata Mereka Tentang Kami</h2>
+                    <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                        Jangan hanya percaya kata kami, lihat apa kata pengguna lain!
+                    </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    {testimonials.map((testimonial, index) => (
+                        <Card key={index} className="shadow-retro border-2">
+                           <CardContent className="p-6 space-y-4 relative pt-6">
+                                <MessageSquare className="absolute top-4 right-4 h-8 w-8 text-accent/20" />
+                                <p className="text-muted-foreground italic">"{testimonial.comment}"</p>
+                                <div className="flex items-center gap-4 pt-4">
+                                    <Avatar className="h-12 w-12 border-2 border-border shadow-retro-sm">
+                                        <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
+                                        <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <p className="font-bold text-foreground">{testimonial.name}</p>
+                                        <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+
           <div className="border-b-2" />
           
           <div className="w-full max-w-3xl mx-auto">
