@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Download, Lock, RefreshCcw, Ticket, MessageSquare, ExternalLink } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Download, Lock, RefreshCcw, Ticket } from "lucide-react";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
 import { cn } from "@/lib/utils";
@@ -62,13 +62,6 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
   const [isUnlocked, setIsUnlocked] = useState(false); // Set to false to default to locked
   const [voucherCode, setVoucherCode] = useState('');
   const [voucherMessage, setVoucherMessage] = useState({ type: '', text: '' });
-  
-  // --- Manual Payment Details ---
-  const aphoneNumber = "6281234567890"; // IMPORTANT: Replace with your actual WhatsApp number (e.g., 62812xxxx)
-  const paymentAmount = "Rp5.000";
-  const whatsappMessage = `Halo, saya sudah melakukan pembayaran untuk analisis CV dengan nama file: ${file?.name}. Mohon segera diproses ya, terima kasih!`;
-  const whatsappUrl = `https://wa.me/${aphoneNumber}?text=${encodeURIComponent(whatsappMessage)}`;
-
 
   useEffect(() => {
     const runAnalysis = () => {
@@ -228,8 +221,7 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                 </Accordion>
 
                 {!isUnlocked && (
-                  <>
-                   <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-6">
+                  <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-6">
                       <div className="flex justify-center">
                           <div className="flex items-center justify-center h-16 w-16 rounded-full bg-card border-2 shadow-retro-sm">
                             <Lock className="h-8 w-8 text-primary" />
@@ -237,53 +229,30 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                       </div>
                       <h3 className="text-2xl font-bold font-display text-foreground">Buka {analysisSections.length -1}+ Laporan Detail!</h3>
                       <p className="text-muted-foreground max-w-md mx-auto">
-                          Untuk membuka laporan lengkap, lakukan pembayaran sebesar <strong>{paymentAmount}</strong> lalu konfirmasi via WhatsApp.
+                          Dapatkan laporan lengkap dengan menggunakan voucher. Kamu bisa mendapatkan voucher dari admin atau melalui event promosi.
                       </p>
-                      <Card className="shadow-retro border-2 text-left">
-                        <CardContent className="p-4 space-y-3 pt-4">
-                            <p className="text-sm font-semibold">1. Lakukan Pembayaran ke:</p>
-                            <div className="flex items-center gap-3">
-                                <MessageSquare className="h-8 w-8 text-primary" />
-                                <div>
-                                    <p className="font-bold text-lg text-foreground">0812-3456-7890</p>
-                                    <p className="text-sm text-muted-foreground">a/n CV Buddy (GoPay / OVO)</p>
-                                </div>
-                            </div>
-                            <p className="text-sm font-semibold pt-2">2. Konfirmasi Pembayaran:</p>
-                            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="w-full">
-                                <Button size="lg" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
-                                    <Sparkles className="mr-2 h-5 w-5" /> Konfirmasi via WhatsApp
-                                    <ExternalLink className="ml-2 h-4 w-4" />
-                                </Button>
-                            </a>
-                        </CardContent>
-                      </Card>
-                      <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                        Setelah konfirmasi, laporan lengkap akan segera dibuka oleh admin.
-                      </p>
-                  </div>
-                  
-                  <div className="p-6 rounded-xl border-2 shadow-retro bg-card/50 text-center space-y-4">
-                      <h3 className="text-xl font-bold font-display text-foreground">Punya Voucher?</h3>
-                      <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
-                        <Input 
-                            type="text" 
-                            placeholder="Masukkan kode voucher"
-                            value={voucherCode}
-                            onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-                            className="max-w-xs text-center"
-                        />
-                        <Button onClick={handleRedeemVoucher} className="shadow-retro-sm">
-                            <Ticket className="mr-2 h-5 w-5" /> Gunakan
-                        </Button>
+                      
+                      <div className="p-4 rounded-xl border-2 shadow-retro bg-card text-center space-y-4">
+                          <h3 className="text-xl font-bold font-display text-foreground">Punya Voucher?</h3>
+                          <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                            <Input 
+                                type="text" 
+                                placeholder="Masukkan kode voucher"
+                                value={voucherCode}
+                                onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                                className="max-w-xs text-center"
+                            />
+                            <Button onClick={handleRedeemVoucher} className="shadow-retro-sm">
+                                <Ticket className="mr-2 h-5 w-5" /> Gunakan
+                            </Button>
+                          </div>
+                          {voucherMessage.text && (
+                            <p className={`text-sm font-medium ${voucherMessage.type === 'success' ? 'text-green-600' : 'text-destructive'}`}>
+                              {voucherMessage.text}
+                            </p>
+                          )}
                       </div>
-                      {voucherMessage.text && (
-                        <p className={`text-sm font-medium ${voucherMessage.type === 'success' ? 'text-green-600' : 'text-destructive'}`}>
-                          {voucherMessage.text}
-                        </p>
-                      )}
                   </div>
-                  </>
                 )}
                 
                 {isUnlocked && analysis && (

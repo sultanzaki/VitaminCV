@@ -15,5 +15,3 @@ export async function GET() {
         return NextResponse.json({ error: `Failed to retrieve vouchers: ${errorMessage}` }, { status: 500 });
     }
 }
-
-    

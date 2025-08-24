@@ -2,13 +2,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, Sparkles, Lightbulb, Bot, Award } from 'lucide-react';
+import { Menu, Sparkles, Lightbulb, Bot, Award, Key } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import { ThemeToggle } from './theme-toggle';
 
@@ -52,6 +53,10 @@ export function Navbar() {
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleScroll('faq')} className="text-base gap-2 p-2">
                             <Lightbulb className="h-4 w-4" /> Tanya Jawab
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                         <DropdownMenuItem asChild className="text-base gap-2 p-2">
+                            <Link href="/admin"><Key className="h-4 w-4" /> Admin</Link>
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
