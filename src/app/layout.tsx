@@ -5,6 +5,7 @@ import './globals.css';
 import { cn } from "@/lib/utils"
 import { ThemeProvider } from '@/components/layout/theme-provider';
 import { AnnouncementBar } from '@/components/layout/announcement-bar';
+import { Toaster } from '@/components/ui/toaster';
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -36,6 +37,7 @@ export default function RootLayout({
           >
             <AnnouncementBar />
             {children}
+            <Toaster />
           </ThemeProvider>
         </body>
     </html>

@@ -26,7 +26,7 @@ export function Navbar() {
   };
   
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 p-4 md:p-6">
+    <header className="fixed top-[var(--announcement-bar-height)] left-0 right-0 z-40 p-4 md:p-6 transition-all">
       <nav className="container mx-auto flex h-20 max-w-6xl items-center justify-between rounded-xl border-2 bg-background/90 p-4 shadow-retro backdrop-blur-sm md:px-6">
         <Link href="/" className="text-3xl font-bold tracking-tight text-foreground font-display">
           CV Buddy

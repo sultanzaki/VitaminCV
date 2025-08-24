@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -39,6 +40,7 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+    
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 224 71.4% 4.1%;
     --sidebar-primary: 220.9 39.3% 11%;
@@ -47,6 +49,8 @@
     --sidebar-accent-foreground: 220.9 39.3% 11%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 224 71.4% 4.1%;
+
+    --announcement-bar-height: 0px;
   }
   .dark {
     --background: 222.2 47.4% 11.2%;
@@ -89,6 +93,6 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground pt-[--announcement-bar-height] transition-all;
   }
 }

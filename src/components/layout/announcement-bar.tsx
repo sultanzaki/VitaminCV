@@ -35,16 +35,29 @@ export function AnnouncementBar() {
 
   const handleDismiss = () => {
     setIsVisible(false);
+    document.documentElement.style.setProperty('--announcement-bar-height', '0px');
     // Remember the dismissal for the current session
     sessionStorage.setItem('announcementDismissed', 'true');
   };
+  
+  useEffect(() => {
+    if (isVisible) {
+      document.documentElement.style.setProperty('--announcement-bar-height', '40px');
+    } else {
+      document.documentElement.style.setProperty('--announcement-bar-height', '0px');
+    }
+    
+    return () => {
+       document.documentElement.style.setProperty('--announcement-bar-height', '0px');
+    }
+  }, [isVisible]);
 
   if (!isVisible || !announcement) {
     return null;
   }
 
   return (
-    <div className="relative flex items-center justify-center gap-x-6 bg-primary px-6 py-2.5 sm:px-3.5 overflow-hidden">
+    <div className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center gap-x-6 bg-primary px-6 h-[var(--announcement-bar-height)] sm:px-3.5 overflow-hidden transition-all">
         <div className="flex items-center gap-2 text-sm leading-6 text-primary-foreground whitespace-nowrap">
             <p className="animate-marquee">
                 <span className="mx-4">{announcement}</span>

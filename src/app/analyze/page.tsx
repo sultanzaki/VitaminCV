@@ -152,10 +152,10 @@ export default function AnalyzePage() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
       <Navbar />
-      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-40 md:pt-48 animate-fade-in">
+      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-28 md:pt-36 animate-fade-in">
         <div className="w-full max-w-6xl space-y-16">
           {!showResults ? (
-            <div ref={uploadRef}>
+            <div ref={uploadRef} className="pt-16">
               <div className="text-center space-y-6">
                   <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Analisis CV-mu</h1>
                   <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
