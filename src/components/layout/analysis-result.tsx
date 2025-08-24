@@ -121,6 +121,8 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
     };
 
   const analysisSections = analysis?.analysisReport;
+  const sectionsToLock = analysisSections ? analysisSections.length - 4 : 0;
+
 
   if (isLoading) {
     return (
@@ -181,17 +183,17 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                   </Alert>
                 )}
                 
-                <Accordion type="single" collapsible className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue="item-0">
+                <Accordion type="multiple" className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue={['item-0', 'item-1', 'item-2', 'item-3']}>
                     {analysisSections?.map((section, index) => (
                         <AccordionItem 
                           value={`item-${index}`} 
                           key={`section-${index}`} 
                           className={index === analysisSections.length - 1 ? "border-b-0" : "border-b-2"}
-                          disabled={!isUnlocked && index > 0}
+                          disabled={!isUnlocked && index > 3}
                         >
                             <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent">
                                 <div className="flex items-center gap-3">
-                                    {(!isUnlocked && index > 0) 
+                                    {(!isUnlocked && index > 3) 
                                       ? <Lock className="h-6 w-6 text-muted-foreground" />
                                       : <Wand2 className="h-6 w-6 text-accent" />
                                     }
@@ -227,7 +229,7 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                             <Lock className="h-8 w-8 text-primary" />
                           </div>
                       </div>
-                      <h3 className="text-2xl font-bold font-display text-foreground">Buka {analysisSections.length -1}+ Laporan Detail!</h3>
+                      <h3 className="text-2xl font-bold font-display text-foreground">Buka {sectionsToLock > 0 ? `${sectionsToLock}+` : ''} Laporan Detail!</h3>
                       <p className="text-muted-foreground max-w-md mx-auto">
                           Dapatkan laporan lengkap dengan menggunakan voucher. Kamu bisa mendapatkan voucher dari admin atau melalui event promosi.
                       </p>
@@ -281,3 +283,5 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
     </>
   );
 }
+
+    
