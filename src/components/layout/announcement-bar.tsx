@@ -44,15 +44,19 @@ export function AnnouncementBar() {
   }
 
   return (
-    <div className="relative flex items-center justify-center gap-x-6 bg-primary px-6 py-2.5 sm:px-3.5">
-        <div className="flex items-center gap-2 text-sm leading-6 text-primary-foreground">
+    <div className="relative flex items-center justify-center gap-x-6 bg-primary px-6 py-2.5 sm:px-3.5 overflow-hidden">
+        <div className="flex items-center gap-2 text-sm leading-6 text-primary-foreground whitespace-nowrap">
             <Megaphone className="h-5 w-5 flex-none" />
-            <p>
+            <p className="animate-marquee">
                 <strong className="font-semibold">Pengumuman:</strong>
                 <span className="ml-2">{announcement}</span>
             </p>
+            <p className="animate-marquee" aria-hidden="true">
+                <strong className="font-semibold ml-8">Pengumuman:</strong>
+                <span className="ml-2">{announcement}</span>
+            </p>
         </div>
-         <div className="absolute right-2 top-1/2 -translate-y-1/2">
+         <div className="absolute right-2 top-1/2 -translate-y-1/2 z-10">
             <Button
                 type="button"
                 variant="ghost"
