@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Download, Lock, RefreshCcw, Ticket } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2, Download, Lock, RefreshCcw, Ticket, MessageSquare, ExternalLink } from "lucide-react";
 import dynamic from 'next/dynamic';
 import { StarIcon } from "@/components/ui/star-icon";
 import { cn } from "@/lib/utils";
@@ -18,12 +18,6 @@ const PDFViewer = dynamic(() => import('@/components/layout/pdf-viewer'), {
   ssr: false,
   loading: () => <div className="w-full h-full flex justify-center items-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
 });
-
-declare global {
-    interface Window {
-        snap: any;
-    }
-}
 
 const StarRating = ({ rating, className }: { rating: number, className?: string }) => (
   <div className={cn("flex items-center justify-center gap-1", className)}>
@@ -64,12 +58,17 @@ interface AnalysisResultProps {
 export default function AnalysisResult({ file, fileUrl, jobDescription, onReset }: AnalysisResultProps) {
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isPaying, setIsPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [isUnlocked, setIsUnlocked] = useState(false); // Set to false to default to locked
   const [voucherCode, setVoucherCode] = useState('');
   const [voucherMessage, setVoucherMessage] = useState({ type: '', text: '' });
-  const currentOrderId = useRef<string | null>(null);
+  
+  // --- Manual Payment Details ---
+  const aphoneNumber = "6281234567890"; // IMPORTANT: Replace with your actual WhatsApp number (e.g., 62812xxxx)
+  const paymentAmount = "Rp5.000";
+  const whatsappMessage = `Halo, saya sudah melakukan pembayaran untuk analisis CV dengan nama file: ${file?.name}. Mohon segera diproses ya, terima kasih!`;
+  const whatsappUrl = `https://wa.me/${aphoneNumber}?text=${encodeURIComponent(whatsappMessage)}`;
+
 
   useEffect(() => {
     const runAnalysis = () => {
@@ -103,82 +102,6 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
     };
     runAnalysis();
   }, [file, jobDescription]);
-
-    const checkPaymentStatus = async (orderId: string) => {
-        try {
-            const response = await fetch(`/api/check-payment/${orderId}`);
-            if (response.ok) {
-                const data = await response.json();
-                if (data.status === 'success') {
-                    setIsUnlocked(true);
-                    setError(null);
-                    return true;
-                }
-            }
-        } catch (e) {
-            console.error("Failed to check payment status:", e);
-        }
-        return false;
-    };
-
-    const handlePayment = async () => {
-        setIsPaying(true);
-        setError(null);
-
-        try {
-            const orderId = `CV-BUDDY-${Date.now()}`;
-            currentOrderId.current = orderId;
-            const amount = 5000;
-
-            const response = await fetch('/api/create-payment', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ orderId, amount }),
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.details || 'Gagal membuat transaksi.');
-            }
-
-            const { token } = await response.json();
-
-            if (token && window.snap) {
-                window.snap.pay(token, {
-                    onSuccess: async (result: any) => {
-                        console.log('Payment success:', result);
-                        const paid = await checkPaymentStatus(result.order_id);
-                        if (!paid) {
-                            setError("Verifikasi pembayaran gagal. Silakan coba lagi atau hubungi support.");
-                        }
-                    },
-                    onPending: (result: any) => {
-                        console.log('Payment pending:', result);
-                        setError("Pembayaran Anda sedang diproses. Kami akan verifikasi sebentar lagi.");
-                    },
-                    onError: (error: any) => {
-                        console.error('Payment error:', error);
-                        setError("Pembayaran gagal. Silakan coba lagi.");
-                    },
-                    onClose: () => {
-                        console.log('Payment popup closed');
-                    }
-                });
-            } else {
-                throw new Error('Gagal memuat gateway pembayaran.');
-            }
-        } catch (e) {
-            if (e instanceof Error) {
-                setError(e.message);
-            } else {
-                setError("Terjadi kesalahan yang tidak diketahui.");
-            }
-        } finally {
-            setIsPaying(false);
-        }
-    };
     
     const handleRedeemVoucher = async () => {
         setVoucherMessage({ type: '', text: '' });
@@ -257,10 +180,10 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
 
                 {analysis.rating && <RatingCard rating={analysis.rating} />}
                  
-                {error && !isPaying && (
+                {error && (
                   <Alert variant="destructive" className="my-4 border-2 shadow-retro-sm">
                     <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Oops, Pembayaran Gagal!</AlertTitle>
+                    <AlertTitle>Oops, Terjadi Kesalahan!</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 )}
@@ -306,31 +229,38 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
 
                 {!isUnlocked && (
                   <>
-                   <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-4">
-                      <div className="flex justify-center -space-x-4">
-                          {analysisSections?.slice(1, 4).map((section, index) => (
-                            <div key={`lock-icon-${index}`} className={cn("flex items-center gap-2 p-2 rounded-lg bg-card border-2", {'z-10': index === 1, 'z-20': index === 2})}>
-                              <Lock className="h-5 w-5 text-muted-foreground" />
-                            </div>
-                          ))}
-                     </div>
+                   <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-6">
+                      <div className="flex justify-center">
+                          <div className="flex items-center justify-center h-16 w-16 rounded-full bg-card border-2 shadow-retro-sm">
+                            <Lock className="h-8 w-8 text-primary" />
+                          </div>
+                      </div>
                       <h3 className="text-2xl font-bold font-display text-foreground">Buka {analysisSections.length -1}+ Laporan Detail!</h3>
                       <p className="text-muted-foreground max-w-md mx-auto">
-                          Dapatkan analisis mendalam untuk semua bagian CV-mu dan tingkatkan peluangmu diterima kerja.
+                          Untuk membuka laporan lengkap, lakukan pembayaran sebesar <strong>{paymentAmount}</strong> lalu konfirmasi via WhatsApp.
                       </p>
-                      <div className="flex justify-center">
-                          <Button onClick={handlePayment} size="lg" className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" disabled={isPaying}>
-                              {isPaying ? (
-                                  <>
-                                      <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Memproses...
-                                  </>
-                              ) : (
-                                  <>
-                                      <Sparkles className="mr-2 h-5 w-5" /> Buka Laporan - Rp5.000
-                                  </>
-                              )}
-                          </Button>
-                      </div>
+                      <Card className="shadow-retro border-2 text-left">
+                        <CardContent className="p-4 space-y-3 pt-4">
+                            <p className="text-sm font-semibold">1. Lakukan Pembayaran ke:</p>
+                            <div className="flex items-center gap-3">
+                                <MessageSquare className="h-8 w-8 text-primary" />
+                                <div>
+                                    <p className="font-bold text-lg text-foreground">0812-3456-7890</p>
+                                    <p className="text-sm text-muted-foreground">a/n CV Buddy (GoPay / OVO)</p>
+                                </div>
+                            </div>
+                            <p className="text-sm font-semibold pt-2">2. Konfirmasi Pembayaran:</p>
+                            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="w-full">
+                                <Button size="lg" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
+                                    <Sparkles className="mr-2 h-5 w-5" /> Konfirmasi via WhatsApp
+                                    <ExternalLink className="ml-2 h-4 w-4" />
+                                </Button>
+                            </a>
+                        </CardContent>
+                      </Card>
+                      <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                        Setelah konfirmasi, laporan lengkap akan segera dibuka oleh admin.
+                      </p>
                   </div>
                   
                   <div className="p-6 rounded-xl border-2 shadow-retro bg-card/50 text-center space-y-4">

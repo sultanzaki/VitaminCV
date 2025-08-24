@@ -197,7 +197,7 @@ export default function AnalyzePage() {
                              id="job-description"
                              value={jobDescription}
                              onChange={(e) => setJobDescription(e.target.value)}
-                             placeholder="Tempel deskripsi pekerjaan di sini untuk mendapatkan analisis yang lebih spesifik dan akurat..."
+                             placeholder="Ketik deskripsi pekerjaan di sini untuk mendapatkan analisis yang lebih spesifik dan akurat"
                              className="min-h-[120px]"
                            />
                            <p className="text-xs text-muted-foreground">
@@ -230,7 +230,7 @@ export default function AnalyzePage() {
               <div className="text-center space-y-4">
                   <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Tanya Jawab</h2>
                   <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                      Beberapa pertanyaan yang sering muncul dari teman-teman mahasiswa.
+                      Beberapa pertanyaan yang sering muncul dari teman-teman.
                   </p>
               </div>
               
