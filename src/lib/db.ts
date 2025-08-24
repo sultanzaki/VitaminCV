@@ -24,6 +24,14 @@ async function setup(db: Database) {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  
+  // Settings table for announcements and other global settings
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT
+    );
+  `);
 }
 
 

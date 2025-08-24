@@ -9,9 +9,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { DollarSign, List, Ticket, CheckCircle, XCircle, Trash2, Edit, UserCheck, BarChart2, Loader2 } from 'lucide-react';
+import { DollarSign, List, Ticket, CheckCircle, XCircle, Trash2, Edit, UserCheck, BarChart2, Loader2, Megaphone } from 'lucide-react';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
+import { Textarea } from '@/components/ui/textarea';
 
 interface AdminStats {
     totalTransactions: number;
@@ -50,6 +51,11 @@ export default function AdminPage() {
     const [voucherToEdit, setVoucherToEdit] = useState<Voucher | null>(null);
     const [editingQuota, setEditingQuota] = useState(1);
     const [isEditing, setIsEditing] = useState(false);
+    
+    // State for announcement
+    const [announcement, setAnnouncement] = useState('');
+    const [announcementMessage, setAnnouncementMessage] = useState('');
+    const [isUpdatingAnnouncement, setIsUpdatingAnnouncement] = useState(false);
 
 
     const handleLogin = async (e: FormEvent) => {
@@ -82,18 +88,14 @@ export default function AdminPage() {
                 setPageIsLoading(true);
                 setDataError('');
                 try {
-                    const [statsResponse, vouchersResponse] = await Promise.all([
+                    const [statsResponse, vouchersResponse, announcementResponse] = await Promise.all([
                         fetch('/api/admin/stats'),
-                        fetch('/api/admin/vouchers')
+                        fetch('/api/admin/vouchers'),
+                        fetch('/api/announcement')
                     ]);
 
-                    if (!statsResponse.ok) {
-                        const errorData = await statsResponse.json();
-                        throw new Error(`Gagal memuat data statistik: ${errorData.error || 'Status ' + statsResponse.status}`);
-                    }
-                     if (!vouchersResponse.ok) {
-                        const errorData = await vouchersResponse.json();
-                        throw new Error(`Gagal memuat data voucher: ${errorData.error || 'Status ' + vouchersResponse.status}`);
+                    if (!statsResponse.ok || !vouchersResponse.ok || !announcementResponse.ok) {
+                         throw new Error(`Gagal memuat data admin.`);
                     }
 
                     const statsData = await statsResponse.json();
@@ -101,6 +103,9 @@ export default function AdminPage() {
 
                     const vouchersData = await vouchersResponse.json();
                     setVouchers(vouchersData);
+                    
+                    const announcementData = await announcementResponse.json();
+                    setAnnouncement(announcementData.announcement || '');
 
                 } catch (err) {
                     if (err instanceof Error) {
@@ -194,6 +199,28 @@ export default function AdminPage() {
             setIsEditing(false);
         }
     };
+    
+    const handleUpdateAnnouncement = async () => {
+        setIsUpdatingAnnouncement(true);
+        setAnnouncementMessage('');
+        try {
+            const response = await fetch('/api/admin/announcement/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ announcement }),
+            });
+            if (response.ok) {
+                setAnnouncementMessage('Pengumuman berhasil diperbarui!');
+            } else {
+                const data = await response.json();
+                setAnnouncementMessage(`Error: ${data.error || 'Gagal memperbarui'}`);
+            }
+        } catch (err) {
+            setAnnouncementMessage('Terjadi kesalahan.');
+        } finally {
+            setIsUpdatingAnnouncement(false);
+        }
+    };
 
     const openEditModal = (voucher: Voucher) => {
         setVoucherToEdit(voucher);
@@ -236,7 +263,7 @@ export default function AdminPage() {
                     <div className="w-full max-w-6xl space-y-12">
                         <div className="text-center">
                             <h1 className="text-5xl md:text-7xl font-bold tracking-tight font-display">Dashboard Admin</h1>
-                            <p className="text-muted-foreground mt-2">Ringkasan aktivitas dan manajemen voucher di CV Buddy.</p>
+                            <p className="text-muted-foreground mt-2">Ringkasan aktivitas dan manajemen di CV Buddy.</p>
                         </div>
 
                         {pageIsLoading ? (
@@ -290,6 +317,24 @@ export default function AdminPage() {
                                     </Card>
                                 </div>
                                 
+                                <Card className="shadow-retro border-2">
+                                    <CardHeader>
+                                        <CardTitle className="flex items-center gap-2"><Megaphone /> Pengumuman</CardTitle>
+                                        <CardDescription>Buat pengumuman yang akan tampil di bagian atas website. Kosongkan untuk menghilangkannya.</CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <Textarea 
+                                            value={announcement}
+                                            onChange={(e) => setAnnouncement(e.target.value)}
+                                            placeholder="Contoh: Diskon 50% untuk semua analisis CV hingga akhir bulan!"
+                                        />
+                                        <Button onClick={handleUpdateAnnouncement} disabled={isUpdatingAnnouncement} className="shadow-retro-sm">
+                                            {isUpdatingAnnouncement ? 'Memperbarui...' : 'Simpan Pengumuman'}
+                                        </Button>
+                                        {announcementMessage && <p className="text-sm text-muted-foreground">{announcementMessage}</p>}
+                                    </CardContent>
+                                </Card>
+
                                 <div className="grid gap-8 lg:grid-cols-2">
                                     <Card className="shadow-retro border-2">
                                         <CardHeader>

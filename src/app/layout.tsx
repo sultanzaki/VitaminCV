@@ -1,8 +1,10 @@
+
 import type {Metadata} from 'next';
 import { Inter as FontSans } from "next/font/google"
 import './globals.css';
 import { cn } from "@/lib/utils"
 import { ThemeProvider } from '@/components/layout/theme-provider';
+import { AnnouncementBar } from '@/components/layout/announcement-bar';
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -32,6 +34,7 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
+            <AnnouncementBar />
             {children}
           </ThemeProvider>
         </body>
