@@ -10,7 +10,6 @@ export function AnnouncementBar() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Check if the announcement has been dismissed during the current session
     const dismissed = sessionStorage.getItem('announcementDismissed');
     if (dismissed === 'true') {
         return;
@@ -36,7 +35,6 @@ export function AnnouncementBar() {
   const handleDismiss = () => {
     setIsVisible(false);
     document.documentElement.style.setProperty('--announcement-bar-height', '0px');
-    // Remember the dismissal for the current session
     sessionStorage.setItem('announcementDismissed', 'true');
   };
   

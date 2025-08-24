@@ -261,7 +261,7 @@ export default function AdminPage() {
                 <Navbar />
                 <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-28 md:pt-36">
                     <div className="w-full max-w-6xl space-y-12">
-                        <div className="text-center pt-16">
+                        <div className="text-center">
                             <h1 className="text-5xl md:text-7xl font-bold tracking-tight font-display">Dashboard Admin</h1>
                             <p className="text-muted-foreground mt-2">Ringkasan aktivitas dan manajemen di CV Buddy.</p>
                         </div>
@@ -319,7 +319,7 @@ export default function AdminPage() {
                                 
                                 <Card className="shadow-retro border-2">
                                     <CardHeader>
-                                        <CardTitle className="flex items-center gap-2"><Megaphone /> Pengumuman</CardTitle>
+                                        <CardTitle>Pengumuman</CardTitle>
                                         <CardDescription>Buat pengumuman yang akan tampil di bagian atas website. Kosongkan untuk menghilangkannya.</CardDescription>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
