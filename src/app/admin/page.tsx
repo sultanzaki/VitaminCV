@@ -298,27 +298,25 @@ export default function AdminPage() {
                                         </CardHeader>
                                         <CardContent>
                                             <form onSubmit={handleCreateVoucher} className="space-y-4">
-                                                <div className="flex gap-4">
-                                                    <div className="flex-1">
-                                                        <Label htmlFor="voucher-code">Kode Voucher</Label>
-                                                        <Input
-                                                            id="voucher-code"
-                                                            type="text"
-                                                            value={newVoucherCode}
-                                                            onChange={(e) => setNewVoucherCode(e.target.value.toUpperCase())}
-                                                            placeholder="e.g., GRATISCV2024"
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <Label htmlFor="voucher-quota">Kuota</Label>
-                                                        <Input
-                                                            id="voucher-quota"
-                                                            type="number"
-                                                            value={newVoucherQuota}
-                                                            onChange={(e) => setNewVoucherQuota(Number(e.target.value))}
-                                                            min="1"
-                                                        />
-                                                    </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="voucher-code">Kode Voucher</Label>
+                                                    <Input
+                                                        id="voucher-code"
+                                                        type="text"
+                                                        value={newVoucherCode}
+                                                        onChange={(e) => setNewVoucherCode(e.target.value.toUpperCase())}
+                                                        placeholder="e.g., GRATISCV2024"
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="voucher-quota">Kuota</Label>
+                                                    <Input
+                                                        id="voucher-quota"
+                                                        type="number"
+                                                        value={newVoucherQuota}
+                                                        onChange={(e) => setNewVoucherQuota(Number(e.target.value))}
+                                                        min="1"
+                                                    />
                                                 </div>
                                                 <Button type="submit" className="w-full shadow-retro-sm">
                                                     Buat Voucher
