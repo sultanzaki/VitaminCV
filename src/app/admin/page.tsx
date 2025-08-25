@@ -377,7 +377,7 @@ export default function AdminPage() {
                                             <CardDescription>Voucher yang telah dibuat dan statusnya.</CardDescription>
                                         </CardHeader>
                                         <CardContent>
-                                            <div className="max-h-80 overflow-y-auto">
+                                            <div className="max-h-96 overflow-y-auto">
                                                 <Table>
                                                     <TableHeader>
                                                         <TableRow>

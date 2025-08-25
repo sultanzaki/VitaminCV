@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { Button } from '../ui/button';
 
 const WavyBorder = () => (
-    <svg className="w-full h-auto" viewBox="0 0 1440 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 24C120 24 120 0 240 0C360 0 360 24 480 24C600 24 600 0 720 0C840 0 840 24 960 24C1080 24 1080 0 1200 0C1320 0 1320 24 1440 24V48H0V24Z" fill="hsl(var(--background))"/>
+    <svg className="w-full h-auto" viewBox="0 0 1440 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 16C120 16 120 0 240 0C360 0 360 16 480 16C600 16 600 0 720 0C840 0 840 16 960 16C1080 16 1080 0 1200 0C1320 0 1320 16 1440 16V32H0V16Z" fill="hsl(var(--background))"/>
     </svg>
 );
 
