@@ -30,17 +30,21 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full p-4">
         <div className="container mx-auto">
-            <nav className="relative flex items-center justify-between p-2 bg-brand-blue border-4 border-brand-yellow rounded-xl shadow-retro">
+            <nav className="relative flex items-center justify-between px-4 py-2 bg-brand-blue border-4 border-brand-yellow rounded-xl shadow-retro">
                 {/* Left side: Universal Hamburger Menu */}
                 <div className="flex-1">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="text-black bg-brand-yellow border-2 border-black shadow-retro-sm hover:bg-brand-yellow/90"
+                          >
                               <Menu className="h-8 w-8" />
                               <span className="sr-only">Open menu</span>
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56 mt-2">
+                        <DropdownMenuContent align="start" className="w-56 mt-2 border-2 shadow-retro">
                             <DropdownMenuItem asChild className="text-base gap-2 p-2">
                                 <Link href="/analyze"><Sparkles className="h-4 w-4" /> Analisis CV</Link>
                             </DropdownMenuItem>
