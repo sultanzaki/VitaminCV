@@ -1,26 +1,30 @@
 
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { db } from '@/lib/db';
 
-// This is a simplified example and lacks authentication.
-// In a real app, you MUST protect this endpoint to ensure only admins can access it.
+export const revalidate = 0;
+
 export async function GET() {
     try {
-        const db = await getDb();
-        
         // Query for transaction data
-        const totalTransactionsResult = await db.get('SELECT COUNT(*) as count, SUM(amount) as total FROM transactions WHERE status = ?', 'success');
-        
+        const { data: transactionsData, error: transactionsError } = await db
+            .from('transactions')
+            .select('order_id, amount')
+            .eq('status', 'success');
+
+        if (transactionsError) throw transactionsError;
+
+        const totalTransactions = transactionsData?.length || 0;
+        const totalRevenue = transactionsData?.reduce((sum, t) => sum + t.amount, 0) || 0;
+
         // Query for voucher usage data
-        const totalVouchersUsedResult = await db.get('SELECT SUM(usage_count) as total FROM vouchers');
-        
-        const totalTransactions = totalTransactionsResult?.count || 0;
-        const totalRevenue = totalTransactionsResult?.total || 0;
+        const { data: vouchersData, error: vouchersError } = await db
+            .from('vouchers')
+            .select('usage_count');
 
-        // The result of SUM on an empty table is an object with a null value, e.g., { 'SUM(usage_count)': null }.
-        // We must safely access this and default to 0.
-        const totalVouchersUsed = totalVouchersUsedResult?.['total'] || 0;
+        if (vouchersError) throw vouchersError;
 
+        const totalVouchersUsed = vouchersData?.reduce((sum, v) => sum + v.usage_count, 0) || 0;
 
         return NextResponse.json({
             totalTransactions,

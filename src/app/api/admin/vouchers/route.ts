@@ -1,13 +1,20 @@
 
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { db } from '@/lib/db';
+
+export const revalidate = 0;
 
 export async function GET() {
-    // In a real app, you MUST protect this endpoint
     try {
-        const db = await getDb();
-        const vouchers = await db.all('SELECT * FROM vouchers ORDER BY created_at DESC');
-        // Ensure we always return an array, even if the query result is undefined/null
+        const { data: vouchers, error } = await db
+            .from('vouchers')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            throw error;
+        }
+        
         return NextResponse.json(vouchers || []);
     } catch (error) {
         console.error('Failed to retrieve vouchers:', error);

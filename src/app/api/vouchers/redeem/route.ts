@@ -1,46 +1,39 @@
 
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { db } from '@/lib/db';
 
 export async function POST(request: Request) {
-    try {
-        const { code } = await request.json();
+    const { code } = await request.json();
+    const upperCaseCode = code?.toUpperCase();
 
-        if (!code) {
-            return NextResponse.json({ error: 'Voucher code is required.' }, { status: 400 });
+    if (!upperCaseCode) {
+        return NextResponse.json({ error: 'Voucher code is required.' }, { status: 400 });
+    }
+
+    try {
+        const { data, error } = await db.rpc('redeem_voucher', { p_code: upperCaseCode });
+        
+        if (error) {
+            // Handle specific function errors if you defined them
+            // For now, a generic error is fine.
+            throw error;
         }
 
-        const db = await getDb();
-        
-        // Use a transaction to safely check and update the voucher
-        await db.run('BEGIN');
-        
-        const voucher = await db.get('SELECT * FROM vouchers WHERE code = ?', code.toUpperCase());
-
-        if (!voucher) {
-            await db.run('ROLLBACK');
+        if (data === 'Voucher not found') {
             return NextResponse.json({ error: 'Voucher tidak valid.' }, { status: 404 });
         }
-
-        if (voucher.usage_count >= voucher.quota) {
-            await db.run('ROLLBACK');
+        if (data === 'Voucher has no quota remaining') {
             return NextResponse.json({ error: 'Voucher sudah habis atau kedaluwarsa.' }, { status: 400 });
         }
+        if (data === 'Voucher redeemed successfully') {
+            return NextResponse.json({ message: 'Voucher successfully redeemed.' });
+        }
         
-        await db.run(
-            'UPDATE vouchers SET usage_count = usage_count + 1 WHERE code = ?',
-            code.toUpperCase()
-        );
-        
-        await db.run('COMMIT');
-
-        return NextResponse.json({ message: 'Voucher successfully redeemed.' });
+        // Fallback for unexpected responses
+        return NextResponse.json({ error: 'An unexpected error occurred during redemption.' }, { status: 500 });
 
     } catch (error) {
         console.error('Voucher redeem error:', error);
-        // Ensure transaction is rolled back on error
-        const db = await getDb().catch(() => null);
-        if (db) await db.run('ROLLBACK').catch(() => {});
         return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
     }
 }

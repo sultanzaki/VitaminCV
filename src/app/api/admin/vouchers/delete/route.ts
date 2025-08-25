@@ -1,9 +1,8 @@
 
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { db } from '@/lib/db';
 
 export async function POST(request: Request) {
-    // In a real app, you MUST protect this endpoint
     try {
         const { code } = await request.json();
 
@@ -11,10 +10,14 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Voucher code is required' }, { status: 400 });
         }
 
-        const db = await getDb();
-        const result = await db.run('DELETE FROM vouchers WHERE code = ?', code);
+        const { error, count } = await db
+            .from('vouchers')
+            .delete({ count: 'exact' })
+            .eq('code', code);
+        
+        if (error) throw error;
 
-        if (result.changes === 0) {
+        if (count === 0) {
             return NextResponse.json({ error: 'Voucher not found' }, { status: 404 });
         }
 

@@ -1,9 +1,8 @@
 
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { db } from '@/lib/db';
 
 export async function POST(request: Request) {
-    // In a real app, you MUST protect this endpoint
     try {
         const { code, quota } = await request.json();
 
@@ -13,11 +12,15 @@ export async function POST(request: Request) {
         if (quota === undefined || typeof quota !== 'number' || quota < 0) {
             return NextResponse.json({ error: 'Invalid quota value' }, { status: 400 });
         }
-
-        const db = await getDb();
-        const voucher = await db.get('SELECT * FROM vouchers WHERE code = ?', code);
         
-        if (!voucher) {
+        // First, get the current voucher state
+        const { data: voucher, error: fetchError } = await db
+            .from('vouchers')
+            .select('usage_count')
+            .eq('code', code)
+            .single();
+
+        if (fetchError || !voucher) {
             return NextResponse.json({ error: 'Voucher not found' }, { status: 404 });
         }
         
@@ -25,13 +28,15 @@ export async function POST(request: Request) {
              return NextResponse.json({ error: `Quota cannot be less than current usage count (${voucher.usage_count})` }, { status: 400 });
         }
 
-        await db.run(
-            'UPDATE vouchers SET quota = ? WHERE code = ?',
-            quota,
-            code
-        );
-
-        const updatedVoucher = await db.get('SELECT * FROM vouchers WHERE code = ?', code);
+        const { data: updatedVoucher, error: updateError } = await db
+            .from('vouchers')
+            .update({ quota })
+            .eq('code', code)
+            .select()
+            .single();
+        
+        if (updateError) throw updateError;
+        
         return NextResponse.json(updatedVoucher, { status: 200 });
 
     } catch (error) {
