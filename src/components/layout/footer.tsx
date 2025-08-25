@@ -26,7 +26,7 @@ export function Footer() {
               <Link href="/analyze">
                 <Button 
                     size="lg" 
-                    className="rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-card text-card-foreground hover:bg-card/90 h-16 px-10 text-xl"
+                    className="rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-brand-yellow text-card-foreground hover:bg-brand-yellow/90 dark:bg-brand-blue dark:text-primary-foreground dark:hover:bg-brand-blue/90 h-16 px-10 text-xl"
                 >
                     <Sparkles className="mr-3 h-6 w-6" />
                     Ayo Analisis CV-mu!
