@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Bot, Award, Heart, MessageSquare, Lightbulb, Upload, Sparkles, Loader2 } from "lucide-react";
+import { Bot, Award, Heart, MessageSquare, Lightbulb, Upload, Sparkles, Loader2, Drip } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
