@@ -19,7 +19,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", ...fontFamily.sans],
-        display: ["var(--font-sans)", ...fontFamily.sans],
+        display: ["var(--font-display)", ...fontFamily.sans],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -72,6 +72,9 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+        'brand-blue': 'hsl(var(--brand-blue))',
+        'brand-yellow': 'hsl(var(--brand-yellow))',
+        'brand-orange': 'hsl(var(--brand-orange))',
       },
       borderRadius: {
         lg: `var(--radius)`,

@@ -1,4 +1,6 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Inter:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -51,6 +53,11 @@
     --sidebar-ring: 224 71.4% 4.1%;
 
     --announcement-bar-height: 0px;
+
+    /* Custom colors from logo */
+    --brand-blue: 208 67% 52%;
+    --brand-yellow: 44 98% 64%;
+    --brand-orange: 27 90% 56%;
   }
   .dark {
     --background: 222.2 47.4% 11.2%;

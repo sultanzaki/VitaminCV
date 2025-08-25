@@ -8,11 +8,24 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ThemeToggle } from './theme-toggle';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
+
+const NavButton = ({ href, children, ...props }: { href: string; children: React.ReactNode }) => {
+    return (
+        <Link href={href} legacyBehavior passHref>
+            <a 
+              className="font-display text-xl text-brand-orange-dark bg-brand-yellow font-bold py-3 px-6 rounded-lg border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:-translate-y-1 hover:-translate-x-1 transition-all"
+              {...props}
+            >
+                {children}
+            </a>
+        </Link>
+    );
+};
 
 export function Navbar() {
   const pathname = usePathname();
@@ -27,22 +40,26 @@ export function Navbar() {
   };
   
   return (
-    <header className="fixed top-[var(--announcement-bar-height)] left-0 right-0 z-40 p-4 md:p-6 transition-all">
-      <nav className="container mx-auto flex h-20 max-w-6xl items-center justify-between rounded-xl border-2 bg-background/90 p-4 shadow-retro backdrop-blur-sm md:px-6">
-        <Link href="/" className="flex items-center gap-3 text-3xl font-bold tracking-tight text-foreground font-display">
-          <Image src="/logo.png" alt="VitaminCV Logo" width={100} height={100} className="h-12 w-auto" />
-        </Link>
-        
-        <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-40 w-full bg-brand-blue border-b-8 border-brand-yellow py-3">
+        <nav className="container mx-auto flex items-center justify-between px-4">
+            {/* Left Desktop Nav */}
+            <div className="hidden md:flex items-center gap-4">
+                 <NavButton href="/analyze">Analisis</NavButton>
+                 <button onClick={() => handleScroll('how-it-works')} className="font-display text-xl text-white font-bold py-3 px-4 transition-transform hover:scale-110">
+                    Cara Kerja
+                </button>
+            </div>
+
+            {/* Mobile Menu Trigger */}
             <div className="md:hidden">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="border-2 shadow-retro-sm data-[state=open]:bg-accent data-[state=open]:text-accent-foreground">
-                          <Menu className="h-6 w-6" />
+                      <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                          <Menu className="h-8 w-8" />
                           <span className="sr-only">Open menu</span>
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuContent align="start" className="w-56 mt-2">
                         <DropdownMenuItem asChild className="text-base gap-2 p-2">
                             <Link href="/analyze"><Sparkles className="h-4 w-4" /> Analisis CV</Link>
                         </DropdownMenuItem>
@@ -55,32 +72,37 @@ export function Navbar() {
                         <DropdownMenuItem onClick={() => handleScroll('faq')} className="text-base gap-2 p-2">
                             <Lightbulb className="h-4 w-4" /> Tanya Jawab
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem asChild className="text-base gap-2 p-2">
-                            <Link href="/admin"><Key className="h-4 w-4" /> Admin</Link>
-                        </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
             </div>
-            <div className="hidden md:flex items-center gap-4">
-               <Link href="/analyze">
-                    <Button variant="ghost" className="text-lg font-semibold">
-                        Analisis CV
-                    </Button>
+            
+            {/* Centered Logo */}
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <Link href="/" className="block transition-transform hover:scale-105">
+                    <Image 
+                      src="/logo.png" 
+                      alt="VitaminCV Logo" 
+                      width={250}
+                      height={100} 
+                      className="h-24 w-auto"
+                      priority
+                    />
                 </Link>
-                <Button onClick={() => handleScroll('how-it-works')} variant="ghost" className="text-lg font-semibold">
-                    Cara Kerja
-                </Button>
-                <Button onClick={() => handleScroll('features')} variant="ghost" className="text-lg font-semibold">
-                    Fitur
-                </Button>
-                <Button onClick={() => handleScroll('faq')} variant="ghost" className="text-lg font-semibold">
-                    Tanya Jawab
-                </Button>
             </div>
-            <ThemeToggle />
-        </div>
-      </nav>
+
+            {/* Right Desktop Nav */}
+            <div className="hidden md:flex items-center gap-4">
+                <button onClick={() => handleScroll('features')} className="font-display text-xl text-white font-bold py-3 px-4 transition-transform hover:scale-110">
+                    Fitur
+                </button>
+                <NavButton href="/#faq">Tanya Jawab</NavButton>
+            </div>
+
+            {/* Mobile Theme Toggle */}
+            <div className="md:hidden">
+                <ThemeToggle />
+            </div>
+        </nav>
     </header>
   );
 }
