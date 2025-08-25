@@ -30,8 +30,7 @@ export function Navbar() {
     <header className="fixed top-[var(--announcement-bar-height)] left-0 right-0 z-40 p-4 md:p-6 transition-all">
       <nav className="container mx-auto flex h-20 max-w-6xl items-center justify-between rounded-xl border-2 bg-background/90 p-4 shadow-retro backdrop-blur-sm md:px-6">
         <Link href="/" className="flex items-center gap-3 text-3xl font-bold tracking-tight text-foreground font-display">
-          <Image src="/logo.png" alt="VitaminCV Logo" width={40} height={40} className="h-10 w-auto" />
-          VitaminCV
+          <Image src="/logo.png" alt="VitaminCV Logo" width={100} height={100} className="h-12 w-auto" />
         </Link>
         
         <div className="flex items-center gap-2">
