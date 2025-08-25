@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Bot, Award, Heart, MessageSquare, Lightbulb, Upload, Sparkles, Loader2, Drip } from "lucide-react";
+import { Bot, Award, Heart, MessageSquare, Wand2, Upload, Sparkles, Loader2, Drip } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -216,7 +216,7 @@ export default function Home() {
                     <AccordionItem value={`item-${index}`} key={index} className={index === qnaData.length - 1 ? "border-b-0" : "border-b-2"}>
                         <AccordionTrigger className="text-left text-lg font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
                             <div className="flex items-center gap-3">
-                                <Lightbulb className="h-6 w-6 text-accent" />
+                                <Wand2 className="h-6 w-6 text-accent" />
                                 {item.question}
                             </div>
                         </AccordionTrigger>
