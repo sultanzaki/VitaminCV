@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -85,7 +86,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
       <Navbar />
-      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-8 md:pt-12 animate-fade-in">
+      <main className="flex-1 flex flex-col items-center p-4 md:p-12 animate-fade-in">
         <div className="w-full max-w-6xl space-y-24">
           <div className="text-center space-y-6 pt-8">
               <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
@@ -218,7 +219,7 @@ export default function Home() {
                     <AccordionItem value={`item-${index}`} key={index} className={index === qnaData.length - 1 ? "border-b-0" : "border-b-2"}>
                         <AccordionTrigger className="text-left text-lg font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
                             <div className="flex items-center gap-3">
-                                <Lightbulb className="h-6 w-6 text-accent" />
+                                <Lightbulb size={24} className="text-accent" />
                                 {item.question}
                             </div>
                         </AccordionTrigger>
@@ -237,3 +238,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
