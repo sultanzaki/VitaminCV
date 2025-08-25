@@ -8,8 +8,15 @@ import { Button } from '../ui/button';
 export function AnnouncementBar() {
   const [announcement, setAnnouncement] = useState<string | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
+
     const dismissed = sessionStorage.getItem('announcementDismissed');
     if (dismissed === 'true') {
         return;
@@ -30,11 +37,10 @@ export function AnnouncementBar() {
       }
     }
     fetchAnnouncement();
-  }, []);
+  }, [isMounted]);
 
   const handleDismiss = () => {
     setIsVisible(false);
-    document.documentElement.style.setProperty('--announcement-bar-height', '0px');
     sessionStorage.setItem('announcementDismissed', 'true');
   };
   
@@ -50,7 +56,7 @@ export function AnnouncementBar() {
     }
   }, [isVisible]);
 
-  if (!isVisible || !announcement) {
+  if (!isMounted || !isVisible || !announcement) {
     return null;
   }
 
