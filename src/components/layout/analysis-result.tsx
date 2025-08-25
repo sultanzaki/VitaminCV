@@ -283,5 +283,3 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
     </>
   );
 }
-
-    
