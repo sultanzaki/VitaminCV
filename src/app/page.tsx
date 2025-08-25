@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -7,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Bot, Award, Heart, MessageSquare, Wand2, Upload, Sparkles, Loader2, Drip } from "lucide-react";
+import { Bot, Award, Heart, MessageSquare, Wand2, Upload, Sparkles, Loader2, Lightbulb } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -54,19 +53,22 @@ const testimonials = [
         name: "Budi Santoso",
         role: "Mahasiswa Tingkat Akhir",
         avatar: "https://placehold.co/100x100.png",
-        comment: "CV Buddy ngebantu banget! Aku jadi tahu apa aja yang perlu diperbaiki di CV-ku. Fitur analisisnya keren dan sarannya mudah diikuti."
+        comment: "CV Buddy ngebantu banget! Aku jadi tahu apa aja yang perlu diperbaiki di CV-ku. Fitur analisisnya keren dan sarannya mudah diikuti.",
+        hint: "person face"
     },
     {
         name: "Citra Lestari",
         role: "Fresh Graduate",
         avatar: "https://placehold.co/100x100.png",
-        comment: "Awalnya bingung kenapa lamaranku sering ditolak. Setelah pakai CV Buddy, aku sadar CV-ku nggak ATS-friendly. Sekarang jadi lebih pede!"
+        comment: "Awalnya bingung kenapa lamaranku sering ditolak. Setelah pakai CV Buddy, aku sadar CV-ku nggak ATS-friendly. Sekarang jadi lebih pede!",
+        hint: "person face"
     },
     {
         name: "Agung Wijaya",
         role: "Pencari Magang",
         avatar: "https://placehold.co/100x100.png",
-        comment: "UI-nya seru dan nggak ngebosenin. Prosesnya juga cepet banget. Highly recommended buat mahasiswa yang lagi nyari kerja pertama."
+        comment: "UI-nya seru dan nggak ngebosenin. Prosesnya juga cepet banget. Highly recommended buat mahasiswa yang lagi nyari kerja pertama.",
+        hint: "person face"
     }
 ]
 
@@ -187,7 +189,7 @@ export default function Home() {
                                 <p className="text-muted-foreground italic">"{testimonial.comment}"</p>
                                 <div className="flex items-center gap-4 pt-4">
                                     <Avatar className="h-12 w-12 border-2 border-border shadow-retro-sm">
-                                        <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
+                                        <AvatarImage src={testimonial.avatar} alt={testimonial.name} data-ai-hint={testimonial.hint} />
                                         <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div>
@@ -216,7 +218,7 @@ export default function Home() {
                     <AccordionItem value={`item-${index}`} key={index} className={index === qnaData.length - 1 ? "border-b-0" : "border-b-2"}>
                         <AccordionTrigger className="text-left text-lg font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
                             <div className="flex items-center gap-3">
-                                <Wand2 className="h-6 w-6 text-accent" />
+                                <Lightbulb className="h-6 w-6 text-accent" />
                                 {item.question}
                             </div>
                         </AccordionTrigger>
