@@ -278,7 +278,7 @@ export default function AdminPage() {
                                     <Card className="shadow-retro border-2">
                                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                             <CardTitle className="text-sm font-medium">Total Pendapatan</CardTitle>
-                                            <DollarSign className="h-5 w-5 text-muted-foreground" />
+                                            <DollarSign className="text-muted-foreground" />
                                         </CardHeader>
                                         <CardContent>
                                             <div className="text-2xl font-bold">Rp{stats.totalRevenue.toLocaleString('id-ID')}</div>
@@ -288,7 +288,7 @@ export default function AdminPage() {
                                     <Card className="shadow-retro border-2">
                                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                             <CardTitle className="text-sm font-medium">Layanan Digunakan</CardTitle>
-                                            <BarChart2 className="h-5 w-5 text-muted-foreground" />
+                                            <BarChart2 className="text-muted-foreground" />
                                         </CardHeader>
                                         <CardContent>
                                             <div className="text-2xl font-bold">{stats.totalServicesUsed}</div>
@@ -298,7 +298,7 @@ export default function AdminPage() {
                                     <Card className="shadow-retro border-2">
                                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                             <CardTitle className="text-sm font-medium">Voucher Digunakan</CardTitle>
-                                            <UserCheck className="h-5 w-5 text-muted-foreground" />
+                                            <UserCheck className="text-muted-foreground" />
                                         </CardHeader>
                                         <CardContent>
                                             <div className="text-2xl font-bold">{stats.totalVouchersUsed}</div>
@@ -308,7 +308,7 @@ export default function AdminPage() {
                                     <Card className="shadow-retro border-2">
                                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                                             <CardTitle className="text-sm font-medium">Total Voucher Dibuat</CardTitle>
-                                            <Ticket className="h-5 w-5 text-muted-foreground" />
+                                            <Ticket className="text-muted-foreground" />
                                         </CardHeader>
                                         <CardContent>
                                             <div className="text-2xl font-bold">{vouchers.length}</div>
@@ -478,3 +478,5 @@ export default function AdminPage() {
         </>
     );
 }
+
+    
