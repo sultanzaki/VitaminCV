@@ -2,10 +2,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Bot, Award, Heart, MessageSquare, Lightbulb, Upload, Sparkles } from "lucide-react";
+import { Bot, Award, Heart, MessageSquare, Lightbulb, Upload, Sparkles, Loader2 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -69,6 +71,14 @@ const testimonials = [
 ]
 
 export default function Home() {
+  const router = useRouter();
+  const [isNavigating, setIsNavigating] = useState(false);
+
+  const handleNavigate = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    setIsNavigating(true);
+    router.push('/analyze');
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
@@ -81,12 +91,24 @@ export default function Home() {
                 Dapatkan feedback dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat dan mudah!
               </p>
               <div className="pt-4">
-                <Link href="/analyze">
-                  <Button size="lg" className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
-                    <Sparkles className="mr-2 h-5 w-5" />
-                    Mulai Analisis Gratis
-                  </Button>
-                </Link>
+                <Button 
+                  size="lg" 
+                  className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1"
+                  onClick={handleNavigate}
+                  disabled={isNavigating}
+                >
+                  {isNavigating ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Membuka Halaman...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2 h-5 w-5" />
+                      Mulai Analisis Gratis
+                    </>
+                  )}
+                </Button>
               </div>
           </div>
 
