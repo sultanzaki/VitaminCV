@@ -5,6 +5,7 @@ import React from 'react';
 import { Github, Twitter, Linkedin, Mail, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '../ui/button';
+import Image from 'next/image';
 
 const WavyBorder = () => (
     <svg className="w-full h-auto" viewBox="0 0 1440 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -39,8 +40,11 @@ export function Footer() {
       <div className="bg-background text-foreground">
         <div className="container mx-auto py-12 px-4 md:px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                <div className="text-center md:text-left">
-                  <h3 className="text-2xl font-bold font-display">CV Buddy</h3>
+                <div className="text-center md:text-left space-y-2">
+                  <div className="flex items-center gap-3 justify-center md:justify-start">
+                    <Image src="/logo.png" alt="VitaminCV Logo" width={40} height={40} className="h-10 w-auto" />
+                    <h3 className="text-2xl font-bold font-display">VitaminCV</h3>
+                  </div>
                   <p className="mt-2 text-muted-foreground max-w-md">
                     Analisis CV berbasis AI untuk membantumu mendapatkan pekerjaan impian.
                   </p>
@@ -48,15 +52,6 @@ export function Footer() {
                 <div className="flex flex-col items-center md:items-end gap-4">
                     <p className="font-semibold text-lg text-foreground">Hubungi Kami</p>
                     <div className="flex space-x-4">
-                        <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                            <Github className="w-6 h-6" />
-                        </a>
-                        <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                            <Twitter className="w-6 h-6" />
-                        </a>
-                        <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                            <Linkedin className="w-6 h-6" />
-                        </a>
                         <a href="mailto:hello@cvbuddy.com" className="text-muted-foreground hover:text-primary transition-colors">
                             <Mail className="w-6 h-6" />
                         </a>
@@ -64,7 +59,7 @@ export function Footer() {
                 </div>
             </div>
             <div className="mt-12 text-center text-muted-foreground text-sm">
-                &copy; {new Date().getFullYear()} CV Buddy. All Rights Reserved.
+                &copy; {new Date().getFullYear()} VitaminCV. All Rights Reserved.
             </div>
         </div>
       </div>

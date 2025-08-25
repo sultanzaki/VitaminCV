@@ -8,10 +8,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ThemeToggle } from './theme-toggle';
+import Image from 'next/image';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -28,8 +29,9 @@ export function Navbar() {
   return (
     <header className="fixed top-[var(--announcement-bar-height)] left-0 right-0 z-40 p-4 md:p-6 transition-all">
       <nav className="container mx-auto flex h-20 max-w-6xl items-center justify-between rounded-xl border-2 bg-background/90 p-4 shadow-retro backdrop-blur-sm md:px-6">
-        <Link href="/" className="text-3xl font-bold tracking-tight text-foreground font-display">
-          CV Buddy
+        <Link href="/" className="flex items-center gap-3 text-3xl font-bold tracking-tight text-foreground font-display">
+          <Image src="/logo.png" alt="VitaminCV Logo" width={40} height={40} className="h-10 w-auto" />
+          VitaminCV
         </Link>
         
         <div className="flex items-center gap-2">
@@ -55,7 +57,7 @@ export function Navbar() {
                             <Lightbulb className="h-4 w-4" /> Tanya Jawab
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                         <DropdownMenuItem asChild className="text-base gap-2 p-2">
+                        <DropdownMenuItem asChild className="text-base gap-2 p-2">
                             <Link href="/admin"><Key className="h-4 w-4" /> Admin</Link>
                         </DropdownMenuItem>
                     </DropdownMenuContent>
