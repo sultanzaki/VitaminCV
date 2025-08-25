@@ -28,7 +28,7 @@ export function Navbar() {
   };
   
   return (
-    <header className="sticky top-0 z-40 w-full p-4">
+    <header className="sticky top-0 z-40 w-full p-2 md:p-4">
         <div className="container mx-auto">
             <nav className="relative flex items-center justify-between px-4 py-2 bg-brand-blue border-4 border-brand-yellow rounded-xl shadow-retro">
                 {/* Left side: Universal Hamburger Menu */}
