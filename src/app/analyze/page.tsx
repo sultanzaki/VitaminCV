@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent, useEffect, useRef } from "react";
@@ -6,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUp, Loader2, AlertTriangle, Sparkles, Wand2 } from "lucide-react";
+import { FileUp, Loader2, AlertTriangle, Sparkles, Lightbulb } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import dynamic from 'next/dynamic';
 import { Footer } from "@/components/layout/footer";
@@ -152,7 +151,7 @@ export default function AnalyzePage() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
       <Navbar />
-      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-16 md:pt-24 animate-fade-in">
+      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-8 md:pt-12 animate-fade-in">
         <div className="w-full max-w-6xl space-y-16">
           {!showResults ? (
             <div ref={uploadRef} className="pt-8">
@@ -239,7 +238,7 @@ export default function AnalyzePage() {
                     <AccordionItem value={`item-${index}`} key={index} className={index === qnaData.length - 1 ? "border-b-0" : "border-b-2"}>
                         <AccordionTrigger className="text-left text-lg font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg">
                             <div className="flex items-center gap-3">
-                                <Wand2 className="h-6 w-6 text-accent" />
+                                <Lightbulb className="h-6 w-6 text-accent" />
                                 {item.question}
                             </div>
                         </AccordionTrigger>

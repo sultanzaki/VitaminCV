@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -7,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Bot, Award, Heart, MessageSquare, Wand2, Upload, Sparkles, Loader2, Lightbulb } from "lucide-react";
+import { Bot, Award, Heart, MessageSquare, Lightbulb, Upload, Sparkles, Loader2 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -86,7 +85,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
       <Navbar />
-      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-16 md:pt-24 animate-fade-in">
+      <main className="flex-1 flex flex-col items-center p-4 md:p-12 pt-8 md:pt-12 animate-fade-in">
         <div className="w-full max-w-6xl space-y-24">
           <div className="text-center space-y-6 pt-8">
               <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
