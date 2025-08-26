@@ -1,9 +1,7 @@
-
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -79,23 +77,42 @@ export default function Home() {
       <Navbar />
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 animate-fade-in pt-12 md:pt-16">
         <div className="w-full max-w-6xl space-y-24">
-          <div className="text-center space-y-6 pt-2">
-              <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
-              <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
-                Dapatkan feedback dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat dan mudah!
-              </p>
-              <div className="pt-4">
-                <Link href="/analyze" legacyBehavior={false}>
-                    <Button 
-                      size="lg" 
-                      className="rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-accent text-accent-foreground hover:bg-accent/90 h-16 px-10 text-xl"
-                    >
-                        <Sparkles className="mr-2 h-5 w-5" />
-                        Mulai Analisis Gratis
-                    </Button>
-                </Link>
+           <div className="relative">
+              <div className="text-center space-y-6 pt-2">
+                  <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
+                  <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
+                    Dapatkan feedback dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat dan mudah!
+                  </p>
+                  <div className="pt-4">
+                    <Link href="/analyze" legacyBehavior={false}>
+                        <Button 
+                          size="lg" 
+                          className="rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-accent text-accent-foreground hover:bg-accent/90 h-16 px-10 text-xl"
+                        >
+                            <Sparkles className="mr-2 h-5 w-5" />
+                            Mulai Analisis Gratis
+                        </Button>
+                    </Link>
+                  </div>
+              </div>
+              <div className="hidden md:block">
+                  <Image 
+                      src="/mascot.png"
+                      alt="Mascot peeking from the side"
+                      width={200}
+                      height={200}
+                      className="absolute -bottom-16 -left-24 animate-fade-in"
+                  />
+                  <Image 
+                      src="/mascot.png"
+                      alt="Mascot peeking from the side"
+                      width={200}
+                      height={200}
+                      className="absolute -top-16 -right-24 -scale-x-100 animate-fade-in"
+                  />
               </div>
           </div>
+
 
           <div className="border-b-2" />
           
@@ -220,5 +237,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

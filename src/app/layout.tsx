@@ -21,8 +21,8 @@ const fontDisplay = Fredoka({
 })
 
 export const metadata: Metadata = {
-  title: 'ResumeSage AI',
-  description: 'Get instant feedback on your resume with the power of AI.',
+  title: 'VitaminCV',
+  description: 'Buat CV-mu menarik dengan VitaminCV',
 };
 
 export default function RootLayout({

@@ -37,7 +37,7 @@ export function Footer() {
         </div>
       </div>
       
-      <div className="bg-background text-foreground pt-12">
+      <div className="bg-background text-foreground pt-4">
         <div className="container mx-auto py-12 px-4 md:px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                 <div className="text-center md:text-left space-y-2">
@@ -47,14 +47,6 @@ export function Footer() {
                   <p className="mt-2 text-muted-foreground max-w-md">
                     Analisis CV berbasis AI untuk membantumu mendapatkan pekerjaan impian.
                   </p>
-                </div>
-                <div className="flex flex-col items-center md:items-end gap-4">
-                    <p className="font-semibold text-lg text-foreground">Hubungi Kami</p>
-                    <div className="flex space-x-4">
-                        <a href="mailto:hello@cvbuddy.com" className="text-muted-foreground hover:text-primary transition-colors">
-                            <Mail className="w-6 h-6" />
-                        </a>
-                    </div>
                 </div>
             </div>
             <div className="mt-12 text-center text-muted-foreground text-sm">
