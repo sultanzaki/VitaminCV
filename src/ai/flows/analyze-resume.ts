@@ -76,6 +76,7 @@ Crucial Rules for PREVIEW:
 - For each of the four sections, provide 'title', 'analysis', and 'actionPoint'.
 - For the 'actionPoint' of the last section (Ringkasan Profesional), instead of giving advice, write: "Buka laporan lengkap dengan voucher untuk melihat saran di bagian ini dan bagian lainnya!"
 - If the document is NOT a CV/resume, return a rating of 1 and an empty array [] for the analysis report.
+- After the four real sections, add dummy "locked" sections to the analysisReport array to show what's available in the full report. These sections should have an empty 'analysis' and 'actionPoint'. The titles must be exactly: "Pengalaman Kerja", "Prestasi", "Pendidikan", "Kualitas Tulisan", and "Kata Penutup".
 
 Here's the CV to analyze:
 {{media url=resumeDataUri}}`,

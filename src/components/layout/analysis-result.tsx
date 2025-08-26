@@ -58,11 +58,12 @@ interface AnalysisResultProps {
 export default function AnalysisResult({ file, fileUrl, jobDescription, onReset }: AnalysisResultProps) {
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUnlocking, setIsUnlocking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [voucherCode, setVoucherCode] = useState('');
   const [isFullReport, setIsFullReport] = useState(false);
 
-  const handleAnalysis = async (e: FormEvent) => {
+  const handleUnlockAnalysis = async (e: FormEvent) => {
     e.preventDefault();
     if (!file) {
       setError("File tidak ditemukan. Silakan kembali dan unggah lagi.");
@@ -73,10 +74,9 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
         return;
     }
 
-    setIsLoading(true);
+    setIsUnlocking(true);
     setError(null);
-    setAnalysis(null);
-
+    
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = async () => {
@@ -92,12 +92,12 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
           setError("Terjadi kesalahan yang tidak diketahui saat analisis.");
         }
       } finally {
-        setIsLoading(false);
+        setIsUnlocking(false);
       }
     };
     reader.onerror = () => {
         setError("Gagal membaca file. Silakan coba lagi.");
-        setIsLoading(false);
+        setIsUnlocking(false);
     }
   };
 
@@ -118,7 +118,7 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
         setIsFullReport(false);
       } catch (e) {
         if (e instanceof Error) {
-          setError(`Terjadi kesalahan saat membuat pratinjau`);
+          setError(`Terjadi kesalahan saat membuat pratinjau: ${e.message}`);
         } else {
           setError("Terjadi kesalahan yang tidak diketahui.");
         }
@@ -168,7 +168,7 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
         )}
         
         <div className="space-y-6">
-          {isLoading && !analysis ? (
+          {isLoading ? (
               <div className="flex flex-col justify-center items-center text-center p-16 space-y-4 h-full">
                   <Loader2 className="h-16 w-16 animate-spin text-primary" />
                   <h2 className="text-4xl font-bold tracking-tight font-display">Menganalisis...</h2>
@@ -185,17 +185,19 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
               
               {analysis.rating && <RatingCard rating={analysis.rating} />}
                  
-              <Accordion type="multiple" className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue={['item-0', 'item-1', 'item-2', 'item-3']}>
-                  {analysisSections?.map((section, index) => (
+              <Accordion type="multiple" className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue={['item-0']}>
+                  {analysisSections?.map((section, index) => {
+                      const isUnlocked = isFullReport || section.analysis || section.actionPoint;
+                      return (
                       <AccordionItem 
                         value={`item-${index}`} 
                         key={`section-${index}`} 
                         className={index === analysisSections.length - 1 ? "border-b-0" : "border-b-2"}
-                        disabled={!isFullReport && index >= 4}
+                        disabled={!isUnlocked}
                       >
                           <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent">
                               <div className="flex items-center gap-3">
-                                  {(!isFullReport && index >= 4) 
+                                  {!isUnlocked
                                     ? <Lock className="h-6 w-6 text-muted-foreground" />
                                     : <Wand2 className="h-6 w-6 text-accent" />
                                   }
@@ -221,7 +223,7 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                           </div>
                           </AccordionContent>
                       </AccordionItem>
-                  ))}
+                  )})}
               </Accordion>
 
               {!isFullReport && (
@@ -236,28 +238,31 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                         Gunakan voucher untuk membuka semua bagian laporan, mendapatkan analisis mendalam, dan mengunduh hasil dalam format PDF.
                     </p>
                     
-                    <form onSubmit={handleAnalysis}>
+                    <form onSubmit={handleUnlockAnalysis}>
                       <Card className="p-4 rounded-xl border-2 shadow-retro bg-card text-center space-y-4">
                           <h3 className="text-xl font-bold font-display text-foreground">Punya Voucher?</h3>
+                           {error && (
+                            <p className={`text-sm font-medium text-destructive`}>
+                              {error}
+                            </p>
+                          )}
                           <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
                             <Input 
                                 type="text" 
                                 placeholder="Masukkan kode voucher"
                                 value={voucherCode}
-                                onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                                onChange={(e) => {
+                                    setVoucherCode(e.target.value.toUpperCase())
+                                    setError(null)
+                                }}
                                 className="max-w-xs text-center"
-                                disabled={isLoading}
+                                disabled={isUnlocking}
                             />
-                            <Button type="submit" className="shadow-retro-sm" disabled={isLoading}>
-                                {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Ticket className="mr-2 h-5 w-5" />} 
-                                Gunakan & Analisis
+                            <Button type="submit" className="shadow-retro-sm" disabled={isUnlocking}>
+                                {isUnlocking ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Ticket className="mr-2 h-5 w-5" />} 
+                                Buka & Analisis Ulang
                             </Button>
                           </div>
-                          {error && (
-                            <p className={`text-sm font-medium text-destructive`}>
-                              {error}
-                            </p>
-                          )}
                       </Card>
                     </form>
                 </Card>
