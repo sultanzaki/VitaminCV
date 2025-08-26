@@ -17,27 +17,27 @@ const WavyBorder = () => (
 export function Footer() {
   return (
     <footer className="w-full mt-24">
-      <div className="bg-primary text-primary-foreground py-12 md:py-20 text-center">
-          <div className="container mx-auto px-4 md:px-6 flex flex-col items-center space-y-6">
-              <h2 className="text-3xl md:text-5xl font-bold font-display">Siap untuk CV yang Lebih Baik?</h2>
-              <p className="max-w-2xl">
-                  Jangan biarkan kesempatanmu terlewat. Dapatkan analisis mendalam dan saran praktis dari AI untuk membuat CV-mu menonjol!
-              </p>
-              <Link href="/analyze">
-                <Button 
-                    size="lg" 
-                    className="rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-brand-yellow text-card-foreground hover:bg-brand-yellow/90 dark:bg-brand-blue dark:text-primary-foreground dark:hover:bg-brand-blue/90 h-16 px-10 text-xl"
-                >
-                    <Sparkles className="mr-3 h-6 w-6" />
-                    Ayo Analisis CV-mu!
-                </Button>
-              </Link>
-          </div>
+       <div className="container mx-auto px-4 md:px-6">
+        <div className="bg-brand-blue text-primary-foreground py-12 md:py-16 text-center border-4 border-brand-yellow rounded-xl shadow-retro">
+            <div className="px-4 md:px-6 flex flex-col items-center space-y-6">
+                <h2 className="text-3xl md:text-5xl font-bold font-display">Siap untuk CV yang Lebih Baik?</h2>
+                <p className="max-w-2xl">
+                    Jangan biarkan kesempatanmu terlewat. Dapatkan analisis mendalam dan saran praktis dari AI untuk membuat CV-mu menonjol!
+                </p>
+                <Link href="/analyze">
+                  <Button 
+                      size="lg" 
+                      className="rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-brand-yellow text-card-foreground hover:bg-brand-yellow/90 dark:bg-brand-blue dark:text-white dark:hover:bg-brand-blue/90 h-16 px-10 text-xl"
+                  >
+                      <Sparkles className="mr-3 h-6 w-6" />
+                      Ayo Analisis CV-mu!
+                  </Button>
+                </Link>
+            </div>
+        </div>
       </div>
-      <div className='bg-primary'>
-        <WavyBorder />
-      </div>
-      <div className="bg-background text-foreground">
+      
+      <div className="bg-background text-foreground pt-12">
         <div className="container mx-auto py-12 px-4 md:px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                 <div className="text-center md:text-left space-y-2">
