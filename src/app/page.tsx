@@ -79,7 +79,7 @@ export default function Home() {
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 animate-fade-in pt-12 md:pt-16">
         <div className="w-full max-w-6xl space-y-24">
            <div className="relative">
-              <div className="text-center space-y-6 pt-2">
+              <div className="text-center space-y-6 pt-8 md:pt-2">
                   <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
                   <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
                     Dapatkan feedback dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat dan mudah!
@@ -96,22 +96,20 @@ export default function Home() {
                     </Link>
                   </div>
               </div>
-              <div className="hidden md:block">
-                  <Image 
-                      src="/mascot.png"
-                      alt="Mascot peeking from the side"
-                      width={200}
-                      height={200}
-                      className="absolute -bottom-16 -left-24 animate-fade-in"
-                  />
-                  <Image 
-                      src="/mascot.png"
-                      alt="Mascot peeking from the side"
-                      width={200}
-                      height={200}
-                      className="absolute -top-16 -right-24 -scale-x-100 animate-fade-in"
-                  />
-              </div>
+              <Image 
+                  src="/mascot1.png"
+                  alt="Mascot peeking from the side"
+                  width={200}
+                  height={200}
+                  className="absolute -bottom-20 -left-10 md:-left-24 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+              />
+              <Image 
+                  src="/mascot2.png"
+                  alt="Mascot peeking from the side"
+                  width={200}
+                  height={200}
+                  className="absolute -top-20 -right-10 md:-right-24 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+              />
           </div>
 
 
@@ -238,5 +236,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
