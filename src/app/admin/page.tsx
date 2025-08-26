@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { DollarSign, List, Ticket, CheckCircle, XCircle, Trash2, Edit, UserCheck, BarChart2, Loader2, Megaphone } from 'lucide-react';
+import { DollarSign, List, Ticket, CheckCircle, XCircle, Trash2, Edit, UserCheck, BarChart2, Loader2, Megaphone, ShoppingCart } from 'lucide-react';
 import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 import { Textarea } from '@/components/ui/textarea';
@@ -56,6 +56,11 @@ export default function AdminPage() {
     const [announcement, setAnnouncement] = useState('');
     const [announcementMessage, setAnnouncementMessage] = useState('');
     const [isUpdatingAnnouncement, setIsUpdatingAnnouncement] = useState(false);
+    
+    // State for Shopee link
+    const [shopeeLink, setShopeeLink] = useState('');
+    const [shopeeLinkMessage, setShopeeLinkMessage] = useState('');
+    const [isUpdatingShopeeLink, setIsUpdatingShopeeLink] = useState(false);
 
 
     const handleLogin = async (e: FormEvent) => {
@@ -88,13 +93,14 @@ export default function AdminPage() {
                 setPageIsLoading(true);
                 setDataError('');
                 try {
-                    const [statsResponse, vouchersResponse, announcementResponse] = await Promise.all([
+                    const [statsResponse, vouchersResponse, announcementResponse, shopeeResponse] = await Promise.all([
                         fetch('/api/admin/stats'),
                         fetch('/api/admin/vouchers'),
-                        fetch('/api/announcement')
+                        fetch('/api/announcement'),
+                        fetch('/api/shopee-link')
                     ]);
 
-                    if (!statsResponse.ok || !vouchersResponse.ok || !announcementResponse.ok) {
+                    if (!statsResponse.ok || !vouchersResponse.ok || !announcementResponse.ok || !shopeeResponse.ok) {
                          throw new Error(`Gagal memuat data admin.`);
                     }
 
@@ -106,6 +112,9 @@ export default function AdminPage() {
                     
                     const announcementData = await announcementResponse.json();
                     setAnnouncement(announcementData.announcement || '');
+                    
+                    const shopeeData = await shopeeResponse.json();
+                    setShopeeLink(shopeeData.shopeeLink || '');
 
                 } catch (err) {
                     if (err instanceof Error) {
@@ -221,6 +230,28 @@ export default function AdminPage() {
             setIsUpdatingAnnouncement(false);
         }
     };
+    
+    const handleUpdateShopeeLink = async () => {
+        setIsUpdatingShopeeLink(true);
+        setShopeeLinkMessage('');
+        try {
+            const response = await fetch('/api/admin/shopee-link/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ shopeeLink }),
+            });
+            if (response.ok) {
+                setShopeeLinkMessage('Link Shopee berhasil diperbarui!');
+            } else {
+                const data = await response.json();
+                setShopeeLinkMessage(`Error: ${data.error || 'Gagal memperbarui'}`);
+            }
+        } catch (err) {
+            setShopeeLinkMessage('Terjadi kesalahan.');
+        } finally {
+            setIsUpdatingShopeeLink(false);
+        }
+    };
 
     const openEditModal = (voucher: Voucher) => {
         setVoucherToEdit(voucher);
@@ -317,23 +348,42 @@ export default function AdminPage() {
                                     </Card>
                                 </div>
                                 
-                                <Card className="shadow-retro border-2">
-                                    <CardHeader>
-                                        <CardTitle>Pengumuman</CardTitle>
-                                        <CardDescription>Buat pengumuman yang akan tampil di bagian atas website. Kosongkan untuk menghilangkannya.</CardDescription>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        <Textarea 
-                                            value={announcement}
-                                            onChange={(e) => setAnnouncement(e.target.value)}
-                                            placeholder="Contoh: Diskon 50% untuk semua analisis CV hingga akhir bulan!"
-                                        />
-                                        <Button onClick={handleUpdateAnnouncement} disabled={isUpdatingAnnouncement} className="shadow-retro-sm">
-                                            {isUpdatingAnnouncement ? 'Memperbarui...' : 'Simpan Pengumuman'}
-                                        </Button>
-                                        {announcementMessage && <p className="text-sm text-muted-foreground">{announcementMessage}</p>}
-                                    </CardContent>
-                                </Card>
+                                 <div className="grid gap-8 lg:grid-cols-2">
+                                    <Card className="shadow-retro border-2">
+                                        <CardHeader>
+                                            <CardTitle>Pengumuman</CardTitle>
+                                            <CardDescription>Buat pengumuman yang akan tampil di bagian atas website. Kosongkan untuk menghilangkannya.</CardDescription>
+                                        </CardHeader>
+                                        <CardContent className="space-y-4">
+                                            <Textarea 
+                                                value={announcement}
+                                                onChange={(e) => setAnnouncement(e.target.value)}
+                                                placeholder="Contoh: Diskon 50% untuk semua analisis CV hingga akhir bulan!"
+                                            />
+                                            <Button onClick={handleUpdateAnnouncement} disabled={isUpdatingAnnouncement} className="shadow-retro-sm">
+                                                {isUpdatingAnnouncement ? 'Memperbarui...' : 'Simpan Pengumuman'}
+                                            </Button>
+                                            {announcementMessage && <p className="text-sm text-muted-foreground">{announcementMessage}</p>}
+                                        </CardContent>
+                                    </Card>
+                                     <Card className="shadow-retro border-2">
+                                        <CardHeader>
+                                            <CardTitle>Link Pembelian Voucher</CardTitle>
+                                            <CardDescription>Masukkan link Shopee (atau platform lain) untuk membeli voucher. Kosongkan untuk menyembunyikan tombol.</CardDescription>
+                                        </CardHeader>
+                                        <CardContent className="space-y-4">
+                                            <Input 
+                                                value={shopeeLink}
+                                                onChange={(e) => setShopeeLink(e.target.value)}
+                                                placeholder="https://shopee.co.id/link-produk-anda"
+                                            />
+                                            <Button onClick={handleUpdateShopeeLink} disabled={isUpdatingShopeeLink} className="shadow-retro-sm">
+                                                {isUpdatingShopeeLink ? 'Memperbarui...' : 'Simpan Link'}
+                                            </Button>
+                                            {shopeeLinkMessage && <p className="text-sm text-muted-foreground">{shopeeLinkMessage}</p>}
+                                        </CardContent>
+                                    </Card>
+                                </div>
 
                                 <div className="grid gap-8 lg:grid-cols-2">
                                     <Card className="shadow-retro border-2">
@@ -479,4 +529,5 @@ export default function AdminPage() {
     );
 }
 
+    
     
