@@ -128,6 +128,10 @@ export default {
             "95%": { transform: "translateY(-300%)" },
             "100%": { transform: "translateY(-400%)" },
         },
+        "float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-5%)" },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -135,6 +139,7 @@ export default {
         "fade-in": "fade-in 0.5s ease-in-out",
         "marquee": "marquee 30s linear infinite",
         "swipe-up": "swipe-up 8s infinite",
+        "float": "float 4s ease-in-out infinite",
       },
     },
   },

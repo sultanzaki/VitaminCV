@@ -18,7 +18,7 @@ export function Footer() {
   return (
     <footer className="w-full">
        <div className="container mx-auto px-4 md:px-6 mt-24 mb-12">
-        <div className="bg-brand-blue text-primary-foreground py-12 md:py-16 text-center border-4 border-brand-yellow rounded-xl shadow-retro">
+        <div className="relative bg-brand-blue text-primary-foreground py-12 md:py-16 text-center border-4 border-brand-yellow rounded-xl shadow-retro">
             <div className="px-4 md:px-6 flex flex-col items-center space-y-6">
                 <h2 className="text-3xl md:text-5xl font-bold font-display">Siap untuk CV yang Lebih Baik?</h2>
                 <p className="max-w-2xl">
@@ -34,6 +34,23 @@ export function Footer() {
                   </Button>
                 </Link>
             </div>
+            <Image 
+                src="/mascot1.png"
+                alt="Mascot peeking"
+                width={150}
+                height={150}
+                unoptimized
+                className="absolute -bottom-12 -left-4 h-24 w-24 md:h-36 md:w-36 animate-float"
+            />
+            <Image 
+                src="/mascot2.png"
+                alt="Mascot peeking"
+                width={150}
+                height={150}
+                unoptimized
+                className="absolute -top-12 -right-4 h-24 w-24 md:h-36 md:w-36 animate-float"
+                style={{ animationDelay: '1s' }}
+            />
         </div>
       </div>
       

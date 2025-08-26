@@ -92,7 +92,7 @@ export default function Home() {
                         >
                             <Sparkles className="mr-2 h-5 w-5" />
                             Mulai Analisis 
-                            <span className="relative ml-2 inline-block h-8 w-[90px] overflow-hidden rounded-md border-2 border-border bg-brand-yellow px-2 py-1 text-center font-bold text-card-foreground shadow-[2px_2px_0px_0px_hsl(var(--border))]">
+                            <span className="relative ml-2 inline-block h-8 w-[90px] overflow-hidden rounded-md border-2 border-border bg-brand-yellow px-1 py-1 text-center font-bold text-card-foreground shadow-[2px_2px_0px_0px_hsl(var(--border))]">
                                 <div className="absolute inset-0 animate-swipe-up">
                                     <div className="flex h-full items-center justify-center">Gratis</div>
                                     <div className="flex h-full items-center justify-center">Free</div>
@@ -112,7 +112,7 @@ export default function Home() {
                   width={200}
                   height={200}
                   unoptimized
-                  className="absolute -bottom-20 -left-4 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+                  className="absolute -bottom-20 -left-4 h-28 w-28 md:h-48 md:w-48 animate-float"
               />
               <Image 
                   key={new Date().getTime() + 1}
@@ -121,7 +121,8 @@ export default function Home() {
                   width={200}
                   height={200}
                   unoptimized
-                  className="absolute -top-20 -right-4 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+                  className="absolute -top-20 -right-4 h-28 w-28 md:h-48 md:w-48 animate-float"
+                  style={{ animationDelay: '1s' }}
               />
           </div>
 
