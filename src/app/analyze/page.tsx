@@ -51,7 +51,6 @@ export default function AnalyzePage() {
   const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [jobDescription, setJobDescription] = useState('');
   const [isDragging, setIsDragging] = useState(false);
-  const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
@@ -91,7 +90,6 @@ export default function AnalyzePage() {
       setFile(selectedFile);
       const url = URL.createObjectURL(selectedFile);
       setFileUrl(url);
-      setAnalysis(null);
       setError(null);
       setShowResults(false);
     }
@@ -131,14 +129,14 @@ export default function AnalyzePage() {
 
     setIsLoading(true);
     setError(null);
-    setAnalysis(null);
-    setShowResults(true); // Trigger loading of the results component
+    // We don't set analysis here anymore, it's handled in the result component
+    setShowResults(true); // Trigger loading and display of the results component
+    setIsLoading(false); // Stop loading on this page
   };
   
   const handleReset = () => {
     setFile(null);
     setFileUrl(null);
-    setAnalysis(null);
     setShowResults(false);
     setError(null);
     setJobDescription('');
@@ -207,7 +205,7 @@ export default function AnalyzePage() {
 
 
                         <Button type="submit" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" size="lg" disabled={!file || isLoading}>
-                          <Sparkles className="mr-2 h-5 w-5" /> Analisis CV-ku!
+                          {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Sparkles className="mr-2 h-5 w-5" />} Lanjutkan
                         </Button>
                       </form>
                     </CardContent>
@@ -260,7 +258,3 @@ export default function AnalyzePage() {
     </div>
   );
 }
-
-    
-
-    

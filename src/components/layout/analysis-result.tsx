@@ -57,89 +57,94 @@ interface AnalysisResultProps {
 
 export default function AnalysisResult({ file, fileUrl, jobDescription, onReset }: AnalysisResultProps) {
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isUnlocked, setIsUnlocked] = useState(false); // Set to false to default to locked
   const [voucherCode, setVoucherCode] = useState('');
-  const [voucherMessage, setVoucherMessage] = useState({ type: '', text: '' });
+  const [isFullReport, setIsFullReport] = useState(false);
 
+  const handleAnalysis = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!file) {
+      setError("File tidak ditemukan. Silakan kembali dan unggah lagi.");
+      return;
+    }
+    if (!voucherCode.trim()) {
+        setError("Silakan masukkan kode voucher untuk melanjutkan.");
+        return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+    setAnalysis(null);
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = async () => {
+      try {
+        const resumeDataUri = reader.result as string;
+        const result = await analyzeResume({ resumeDataUri, jobDescription, voucherCode });
+        setAnalysis(result);
+        setIsFullReport(true); // Voucher was valid, so this is a full report
+      } catch (e) {
+        if (e instanceof Error) {
+          setError(e.message);
+        } else {
+          setError("Terjadi kesalahan yang tidak diketahui saat analisis.");
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    reader.onerror = () => {
+        setError("Gagal membaca file. Silakan coba lagi.");
+        setIsLoading(false);
+    }
+  };
+
+  const getPreviewAnalysis = async () => {
+    if (!file || analysis) return; // Don't run if file is missing or analysis is already done
+
+    setIsLoading(true);
+    setError(null);
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = async () => {
+      try {
+        const resumeDataUri = reader.result as string;
+        // Call analyzeResume without a voucher code to get the preview
+        const result = await analyzeResume({ resumeDataUri, jobDescription });
+        setAnalysis(result);
+        setIsFullReport(false);
+      } catch (e) {
+        if (e instanceof Error) {
+          setError(`Terjadi kesalahan saat membuat pratinjau`);
+        } else {
+          setError("Terjadi kesalahan yang tidak diketahui.");
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    reader.onerror = () => {
+        setError("Gagal membaca file. Silakan coba lagi.");
+        setIsLoading(false);
+    }
+  };
+
+  // Fetch the preview analysis on component mount
   useEffect(() => {
-    const runAnalysis = () => {
-        if (!file) return;
-
-        setIsLoading(true);
-        setError(null);
-        setAnalysis(null);
-
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = async () => {
-          try {
-            const resumeDataUri = reader.result as string;
-            const result = await analyzeResume({ resumeDataUri, jobDescription });
-            setAnalysis(result);
-          } catch (e) {
-            if (e instanceof Error) {
-              setError(`Terjadi kesalahan saat analisis`);
-            } else {
-              setError("Terjadi kesalahan yang tidak diketahui saat analisis.");
-            }
-          } finally {
-            setIsLoading(false);
-          }
-        };
-        reader.onerror = () => {
-            setError("Gagal membaca file. Silakan coba lagi.");
-            setIsLoading(false);
-        }
-    };
-    runAnalysis();
+    getPreviewAnalysis();
   }, [file, jobDescription]);
-    
-    const handleRedeemVoucher = async () => {
-        setVoucherMessage({ type: '', text: '' });
-        if (!voucherCode.trim()) {
-            setVoucherMessage({ type: 'error', text: 'Kode voucher tidak boleh kosong.'});
-            return;
-        }
-        try {
-            const response = await fetch('/api/vouchers/redeem', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code: voucherCode.trim() }),
-            });
-            const data = await response.json();
-            if (response.ok) {
-                setVoucherMessage({ type: 'success', text: 'Voucher berhasil digunakan! Laporan lengkap terbuka.'});
-                setIsUnlocked(true);
-            } else {
-                 setVoucherMessage({ type: 'error', text: data.error });
-            }
-        } catch (e) {
-            setVoucherMessage({ type: 'error', text: 'Gagal menggunakan voucher.' });
-        }
-    };
 
   const analysisSections = analysis?.analysisReport;
-  const sectionsToLock = analysisSections ? analysisSections.length - 4 : 0;
-
-
-  if (isLoading) {
-    return (
-        <div className="flex flex-col justify-center items-center text-center p-16 space-y-4">
-            <Loader2 className="h-16 w-16 animate-spin text-primary" />
-            <h2 className="text-4xl font-bold tracking-tight font-display">Menganalisis...</h2>
-            <p className="text-muted-foreground">Sabar ya, AI sedang bekerja!</p>
-        </div>
-    )
-  }
 
   return (
     <>
       <div className="text-center mb-12">
-           <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Hasil Analisismu</h1>
+          <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Hasil Analisismu</h1>
           <p className="text-muted-foreground text-lg max-w-3xl mx-auto mt-4">
-              Berikut adalah laporan lengkap dari AI untuk CV yang kamu unggah.
+            Berikut adalah laporan dari AI untuk CV yang kamu unggah.
           </p>
           <Button onClick={onReset} variant="outline" className="mt-6 rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1 bg-background border-border">
               <RefreshCcw className="mr-2 h-5 w-5" /> Analisis CV Lain
@@ -161,80 +166,78 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
               </Card>
           </div>
         )}
-
-        {analysis && !isLoading && (
-          <>
-            {analysisSections && analysisSections.length > 0 ? (
-              <div className="space-y-6">
-                <div className="text-center space-y-4">
-                    <div>
-                      <h2 className="text-4xl font-bold tracking-tight font-display">Laporan Analisis</h2>
-                      <p className="text-muted-foreground">Masukan dari AI untuk CV-mu.</p>
-                    </div>
-                </div>
-
-                {analysis.rating && <RatingCard rating={analysis.rating} />}
+        
+        <div className="space-y-6">
+          {isLoading && !analysis ? (
+              <div className="flex flex-col justify-center items-center text-center p-16 space-y-4 h-full">
+                  <Loader2 className="h-16 w-16 animate-spin text-primary" />
+                  <h2 className="text-4xl font-bold tracking-tight font-display">Menganalisis...</h2>
+                  <p className="text-muted-foreground">Sabar ya, AI sedang bekerja!</p>
+              </div>
+          ) : analysis && analysisSections && analysisSections.length > 0 ? (
+            <>
+              <div className="text-center space-y-4">
+                  <div>
+                    <h2 className="text-4xl font-bold tracking-tight font-display">Laporan Analisis</h2>
+                    <p className="text-muted-foreground">Masukan dari AI untuk CV-mu.</p>
+                  </div>
+              </div>
+              
+              {analysis.rating && <RatingCard rating={analysis.rating} />}
                  
-                {error && (
-                  <Alert variant="destructive" className="my-4 border-2 shadow-retro-sm">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Oops, Terjadi Kesalahan!</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
-                )}
-                
-                <Accordion type="multiple" className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue={['item-0', 'item-1', 'item-2', 'item-3']}>
-                    {analysisSections?.map((section, index) => (
-                        <AccordionItem 
-                          value={`item-${index}`} 
-                          key={`section-${index}`} 
-                          className={index === analysisSections.length - 1 ? "border-b-0" : "border-b-2"}
-                          disabled={!isUnlocked && index > 3}
-                        >
-                            <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent">
-                                <div className="flex items-center gap-3">
-                                    {(!isUnlocked && index > 3) 
-                                      ? <Lock className="h-6 w-6 text-muted-foreground" />
-                                      : <Wand2 className="h-6 w-6 text-accent" />
-                                    }
-                                    {section.title}
-                                </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-2 pb-6 px-6">
-                            <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
-                                {section.analysis && (
+              <Accordion type="multiple" className="w-full rounded-xl border-2 shadow-retro bg-card mt-6" defaultValue={['item-0', 'item-1', 'item-2', 'item-3']}>
+                  {analysisSections?.map((section, index) => (
+                      <AccordionItem 
+                        value={`item-${index}`} 
+                        key={`section-${index}`} 
+                        className={index === analysisSections.length - 1 ? "border-b-0" : "border-b-2"}
+                        disabled={!isFullReport && index >= 4}
+                      >
+                          <AccordionTrigger className="text-left text-xl font-bold text-foreground px-6 py-5 hover:no-underline hover:bg-accent/10 rounded-t-lg disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-transparent">
+                              <div className="flex items-center gap-3">
+                                  {(!isFullReport && index >= 4) 
+                                    ? <Lock className="h-6 w-6 text-muted-foreground" />
+                                    : <Wand2 className="h-6 w-6 text-accent" />
+                                  }
+                                  {section.title}
+                              </div>
+                          </AccordionTrigger>
+                          <AccordionContent className="pt-2 pb-6 px-6">
+                          <div className="space-y-4 border-l-2 border-primary/50 pl-6 ml-3">
+                              {section.analysis && (
+                              <div className="space-y-2">
+                                  <h4 className="font-semibold text-muted-foreground text-base">Analisis:</h4>
+                                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
+                              </div>
+                              )}
+                              {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
                                 <div className="space-y-2">
-                                    <h4 className="font-semibold text-muted-foreground text-base">Analisis:</h4>
-                                    <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">{section.analysis}</p>
+                                  <h4 className="font-semibold text-muted-foreground text-base">Saran Aksi:</h4>
+                                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
+                                    {section.actionPoint}
+                                  </p>
                                 </div>
-                                )}
-                                {section.actionPoint && section.actionPoint !== "Tidak perlu perbaikan" && (
-                                  <div className="space-y-2">
-                                    <h4 className="font-semibold text-muted-foreground text-base">Saran Aksi:</h4>
-                                    <p className="text-foreground leading-relaxed whitespace-pre-wrap text-base">
-                                      {section.actionPoint}
-                                    </p>
-                                  </div>
-                                )}
-                            </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                    ))}
-                </Accordion>
-
-                {!isUnlocked && (
-                  <div className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-6">
-                      <div className="flex justify-center">
-                          <div className="flex items-center justify-center h-16 w-16 rounded-full bg-card border-2 shadow-retro-sm">
-                            <Lock className="h-8 w-8 text-primary" />
+                              )}
                           </div>
-                      </div>
-                      <h3 className="text-2xl font-bold font-display text-foreground">Buka {sectionsToLock > 0 ? `${sectionsToLock}+` : ''} Laporan Detail!</h3>
-                      <p className="text-muted-foreground max-w-md mx-auto">
-                          Dapatkan laporan lengkap dengan menggunakan voucher. Kamu bisa mendapatkan voucher dari admin atau melalui event promosi.
-                      </p>
-                      
-                      <div className="p-4 rounded-xl border-2 shadow-retro bg-card text-center space-y-4">
+                          </AccordionContent>
+                      </AccordionItem>
+                  ))}
+              </Accordion>
+
+              {!isFullReport && (
+                <Card className="mt-6 p-6 rounded-xl border-2 shadow-retro bg-primary/10 text-center space-y-6">
+                    <div className="flex justify-center">
+                        <div className="flex items-center justify-center h-16 w-16 rounded-full bg-card border-2 shadow-retro-sm">
+                          <Lock className="h-8 w-8 text-primary" />
+                        </div>
+                    </div>
+                    <h3 className="text-2xl font-bold font-display text-foreground">Buka Laporan Detail!</h3>
+                    <p className="text-muted-foreground max-w-md mx-auto">
+                        Gunakan voucher untuk membuka semua bagian laporan, mendapatkan analisis mendalam, dan mengunduh hasil dalam format PDF.
+                    </p>
+                    
+                    <form onSubmit={handleAnalysis}>
+                      <Card className="p-4 rounded-xl border-2 shadow-retro bg-card text-center space-y-4">
                           <h3 className="text-xl font-bold font-display text-foreground">Punya Voucher?</h3>
                           <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
                             <Input 
@@ -243,42 +246,44 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                                 value={voucherCode}
                                 onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
                                 className="max-w-xs text-center"
+                                disabled={isLoading}
                             />
-                            <Button onClick={handleRedeemVoucher} className="shadow-retro-sm">
-                                <Ticket className="mr-2 h-5 w-5" /> Gunakan
+                            <Button type="submit" className="shadow-retro-sm" disabled={isLoading}>
+                                {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Ticket className="mr-2 h-5 w-5" />} 
+                                Gunakan & Analisis
                             </Button>
                           </div>
-                          {voucherMessage.text && (
-                            <p className={`text-sm font-medium ${voucherMessage.type === 'success' ? 'text-green-600' : 'text-destructive'}`}>
-                              {voucherMessage.text}
+                          {error && (
+                            <p className={`text-sm font-medium text-destructive`}>
+                              {error}
                             </p>
                           )}
-                      </div>
-                  </div>
-                )}
-                
-                {isUnlocked && analysis && (
-                    <ReportPDF analysis={analysis} fileName={file?.name}>
-                      <Button size="lg" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
-                          <Download className="mr-2 h-5 w-5" /> Unduh Laporan PDF
-                      </Button>
-                    </ReportPDF>
-                )}
+                      </Card>
+                    </form>
+                </Card>
+              )}
+              
+              {isFullReport && analysis && (
+                  <ReportPDF analysis={analysis} fileName={file?.name}>
+                    <Button size="lg" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1">
+                        <Download className="mr-2 h-5 w-5" /> Unduh Laporan PDF
+                    </Button>
+                  </ReportPDF>
+              )}
 
-              </div>
-            ) : (
-              <Card className="rounded-xl border-2 shadow-retro max-w-3xl mx-auto lg:col-span-2">
-                  <CardContent className="p-8 text-center space-y-4 pt-8">
-                      <AlertTriangle className="h-10 w-10 text-destructive mx-auto" />
-                      <h2 className="text-3xl font-bold font-display">Analisis Gagal</h2>
-                      <p className="text-muted-foreground">
-                        Maaf, AI tidak dapat menganalisis CV ini. Mungkin formatnya tidak biasa atau file-nya rusak. Coba unggah file PDF lain.
-                      </p>
-                  </CardContent>
-              </Card>
-            )}
-          </>
-        )}
+            </>
+          ) : (
+             <Card className="rounded-xl border-2 shadow-retro">
+                <CardContent className="p-8 text-center space-y-4 pt-8">
+                    <AlertTriangle className="h-10 w-10 text-destructive mx-auto" />
+                    <h2 className="text-3xl font-bold font-display">Analisis Gagal</h2>
+                    <p className="text-muted-foreground">
+                      {error ? error : "Maaf, AI tidak dapat menganalisis CV ini. Mungkin formatnya tidak biasa atau file-nya rusak. Coba unggah file PDF lain."}
+                    </p>
+                </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </>
   );

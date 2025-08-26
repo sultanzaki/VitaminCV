@@ -11,6 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { db } from '@/lib/db';
 
 const AnalyzeResumeInputSchema = z.object({
   resumeDataUri: z
@@ -19,6 +20,7 @@ const AnalyzeResumeInputSchema = z.object({
       'The resume document in PDF format, as a data URI that must include a MIME type and use Base64 encoding. Expected format: data:<mimetype>;base64,<encoded_data>.'
     ),
   jobDescription: z.string().optional().describe("The user-provided job description to compare the resume against."),
+  voucherCode: z.string().optional().describe("An optional voucher code to unlock the full analysis report."),
 });
 export type AnalyzeResumeInput = z.infer<typeof AnalyzeResumeInputSchema>;
 
@@ -37,11 +39,51 @@ const AnalyzeResumeOutputSchema = z.object({
 export type AnalyzeResumeOutput = z.infer<typeof AnalyzeResumeOutputSchema>;
 
 export async function analyzeResume(input: AnalyzeResumeInput): Promise<AnalyzeResumeOutput> {
-  return analyzeResumeFlow(input);
+  // If a voucher code is provided, attempt to redeem it first.
+  if (input.voucherCode) {
+    const { data, error } = await db.rpc('redeem_voucher', { p_code: input.voucherCode.toUpperCase() });
+    
+    if (error || data !== 'Voucher redeemed successfully') {
+      const errorMessage = data === 'Voucher not found' ? 'Voucher tidak valid.' 
+                         : data === 'Voucher has no quota remaining' ? 'Voucher sudah habis atau kedaluwarsa.'
+                         : 'Gagal memvalidasi voucher.';
+      throw new Error(errorMessage);
+    }
+    // If successful, proceed to the full analysis flow.
+    return analyzeResumeFlow(input);
+  } else {
+    // If no voucher, run the preview analysis.
+    return analyzeResumePreviewFlow(input);
+  }
 }
 
-const prompt = ai.definePrompt({
-  name: 'analyzeResumePrompt',
+// Prompt for the FREE PREVIEW analysis
+const previewPrompt = ai.definePrompt({
+  name: 'analyzeResumePreviewPrompt',
+  input: { schema: AnalyzeResumeInputSchema },
+  output: { schema: AnalyzeResumeOutputSchema },
+  prompt: `You are a friendly and cool career coach AI. Analyze the provided CV and return a PREVIEW report in JSON format.
+All responses must be in Bahasa Indonesia.
+
+You will only analyze the FIRST FOUR sections:
+1. First Impression (Kesan Pertama) - Make the title fun and catchy (e.g., Kesan Pertama: Wow!, Kesan Pertama: Keren Banget).
+2. Contact Info (Info Kontak)
+3. Skills & Keywords (Keterampilan)
+4. Professional Summary (Ringkasan Profesional)
+
+Crucial Rules for PREVIEW:
+- Provide an overall rating from 1 to 5 stars.
+- For each of the four sections, provide 'title', 'analysis', and 'actionPoint'.
+- For the 'actionPoint' of the last section (Ringkasan Profesional), instead of giving advice, write: "Buka laporan lengkap dengan voucher untuk melihat saran di bagian ini dan bagian lainnya!"
+- If the document is NOT a CV/resume, return a rating of 1 and an empty array [] for the analysis report.
+
+Here's the CV to analyze:
+{{media url=resumeDataUri}}`,
+});
+
+// Prompt for the FULL analysis (unlocked with voucher)
+const fullPrompt = ai.definePrompt({
+  name: 'analyzeResumeFullPrompt',
   input: { schema: AnalyzeResumeInputSchema },
   output: { schema: AnalyzeResumeOutputSchema },
   prompt: `You are a friendly and cool career coach AI, talking to a student. Your tone is super encouraging, fun, and a bit quirky.
@@ -60,7 +102,7 @@ You will provide a general analysis of the CV.
 Crucial Rules:
 - First, provide an overall rating from 1 to 5 stars based on the resume's quality, where 5 is excellent. {{#if jobDescription}}The rating should reflect how well the CV matches the job description.{{/if}}
 - If the document is NOT a CV/resume, return a rating of 1 and an empty array [] for the analysis report. Don't try to analyze it.
-- If it is analyzable, for each section provide:
+- For each section provide:
   1. title: Section name
   2. analysis: A short, positive evaluation (1-2 sentences). Be appreciative of good work.
   3. actionPoint: A clear, practical suggestion with examples for improvement. If it's already great, just write "Tidak perlu perbaikan".
@@ -93,7 +135,24 @@ const analyzeResumeFlow = ai.defineFlow(
     outputSchema: AnalyzeResumeOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    // This flow is for the FULL analysis
+    const {output} = await fullPrompt(input);
+    if (!output) {
+      throw new Error("The AI model did not return a response.");
+    }
+    return output;
+  }
+);
+
+const analyzeResumePreviewFlow = ai.defineFlow(
+  {
+    name: 'analyzeResumePreviewFlow',
+    inputSchema: AnalyzeResumeInputSchema,
+    outputSchema: AnalyzeResumeOutputSchema,
+  },
+  async input => {
+    // This flow is for the PREVIEW analysis
+    const {output} = await previewPrompt(input);
     if (!output) {
       throw new Error("The AI model did not return a response.");
     }
