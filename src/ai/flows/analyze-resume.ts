@@ -38,51 +38,49 @@ const AnalyzeResumeOutputSchema = z.object({
 });
 export type AnalyzeResumeOutput = z.infer<typeof AnalyzeResumeOutputSchema>;
 
+
 export async function analyzeResume(input: AnalyzeResumeInput): Promise<AnalyzeResumeOutput> {
-  // If a voucher code is provided, attempt to redeem it first.
-  if (input.voucherCode) {
-    const { data, error } = await db.rpc('redeem_voucher', { p_code: input.voucherCode.toUpperCase() });
-    
-    if (error || data !== 'Voucher redeemed successfully') {
-      const errorMessage = data === 'Voucher not found' ? 'Voucher tidak valid.' 
-                         : data === 'Voucher has no quota remaining' ? 'Voucher sudah habis atau kedaluwarsa.'
-                         : 'Gagal memvalidasi voucher.';
-      throw new Error(errorMessage);
-    }
-    // If successful, proceed to the full analysis flow.
-    return analyzeResumeFlow(input);
-  } else {
-    // If no voucher, run the preview analysis.
-    return analyzeResumePreviewFlow(input);
+  // Always perform the full analysis to be token-efficient.
+  const fullAnalysis = await analyzeResumeFlow(input);
+  
+  if (!input.voucherCode) {
+    // If no voucher, return a limited "preview" version of the full analysis.
+    const previewReport: AnalyzeResumeOutput = {
+      rating: fullAnalysis.rating,
+      analysisReport: [
+        // Take the first 3 sections from the full report
+        ...fullAnalysis.analysisReport.slice(0, 3),
+        // Replace the action point of the 4th section to be a teaser
+        {
+          ...fullAnalysis.analysisReport[3],
+          actionPoint: "Buka laporan lengkap dengan voucher untuk melihat saran di bagian ini dan bagian lainnya!"
+        },
+        // Add dummy "locked" sections
+        { title: "Pengalaman Kerja", analysis: "", actionPoint: "" },
+        { title: "Prestasi", analysis: "", actionPoint: "" },
+        { title: "Pendidikan", analysis: "", actionPoint: "" },
+        { title: "Kualitas Tulisan", analysis: "", actionPoint: "" },
+        { title: "Kata Penutup", analysis: "", actionPoint: "" },
+      ]
+    };
+    return previewReport;
   }
+
+  // If a voucher code is provided, attempt to redeem it.
+  const { data, error } = await db.rpc('redeem_voucher', { p_code: input.voucherCode.toUpperCase() });
+  
+  if (error || data !== 'Voucher redeemed successfully') {
+    const errorMessage = data === 'Voucher not found' ? 'Voucher tidak valid.' 
+                       : data === 'Voucher has no quota remaining' ? 'Voucher sudah habis atau kedaluwarsa.'
+                       : 'Gagal memvalidasi voucher.';
+    throw new Error(errorMessage);
+  }
+  
+  // If voucher is valid, return the full analysis.
+  return fullAnalysis;
 }
 
-// Prompt for the FREE PREVIEW analysis
-const previewPrompt = ai.definePrompt({
-  name: 'analyzeResumePreviewPrompt',
-  input: { schema: AnalyzeResumeInputSchema },
-  output: { schema: AnalyzeResumeOutputSchema },
-  prompt: `You are a friendly and cool career coach AI. Analyze the provided CV and return a PREVIEW report in JSON format.
-All responses must be in Bahasa Indonesia.
-
-You will only analyze the FIRST FOUR sections:
-1. First Impression (Kesan Pertama) - Make the title fun and catchy (e.g., Kesan Pertama: Wow!, Kesan Pertama: Keren Banget).
-2. Contact Info (Info Kontak)
-3. Skills & Keywords (Keterampilan)
-4. Professional Summary (Ringkasan Profesional)
-
-Crucial Rules for PREVIEW:
-- Provide an overall rating from 1 to 5 stars.
-- For each of the four sections, provide 'title', 'analysis', and 'actionPoint'.
-- For the 'actionPoint' of the last section (Ringkasan Profesional), instead of giving advice, write: "Buka laporan lengkap dengan voucher untuk melihat saran di bagian ini dan bagian lainnya!"
-- If the document is NOT a CV/resume, return a rating of 1 and an empty array [] for the analysis report.
-- After the four real sections, add dummy "locked" sections to the analysisReport array to show what's available in the full report. These sections should have an empty 'analysis' and 'actionPoint'. The titles must be exactly: "Pengalaman Kerja", "Prestasi", "Pendidikan", "Kualitas Tulisan", and "Kata Penutup".
-
-Here's the CV to analyze:
-{{media url=resumeDataUri}}`,
-});
-
-// Prompt for the FULL analysis (unlocked with voucher)
+// Prompt for the FULL analysis
 const fullPrompt = ai.definePrompt({
   name: 'analyzeResumeFullPrompt',
   input: { schema: AnalyzeResumeInputSchema },
@@ -138,22 +136,6 @@ const analyzeResumeFlow = ai.defineFlow(
   async input => {
     // This flow is for the FULL analysis
     const {output} = await fullPrompt(input);
-    if (!output) {
-      throw new Error("The AI model did not return a response.");
-    }
-    return output;
-  }
-);
-
-const analyzeResumePreviewFlow = ai.defineFlow(
-  {
-    name: 'analyzeResumePreviewFlow',
-    inputSchema: AnalyzeResumeInputSchema,
-    outputSchema: AnalyzeResumeOutputSchema,
-  },
-  async input => {
-    // This flow is for the PREVIEW analysis
-    const {output} = await previewPrompt(input);
     if (!output) {
       throw new Error("The AI model did not return a response.");
     }
