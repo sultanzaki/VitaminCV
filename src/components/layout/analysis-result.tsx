@@ -57,7 +57,7 @@ interface AnalysisResultProps {
 
 export default function AnalysisResult({ file, fileUrl, jobDescription, onReset }: AnalysisResultProps) {
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [voucherCode, setVoucherCode] = useState('');
@@ -138,6 +138,16 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
   }, [file, jobDescription]);
 
   const analysisSections = analysis?.analysisReport;
+  
+  if (isLoading) {
+    return (
+        <div className="flex flex-col justify-center items-center text-center p-16 space-y-4">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+            <h2 className="text-4xl font-bold tracking-tight font-display">Menganalisis...</h2>
+            <p className="text-muted-foreground">Sabar ya, AI sedang bekerja!</p>
+        </div>
+    );
+  }
 
   return (
     <>
@@ -158,28 +168,15 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                 <h2 className="text-4xl font-bold tracking-tight font-display">Pratinjau CV</h2>
                 <p className="text-muted-foreground">CV yang kamu unggah.</p>
             </div>
-            {isLoading ? (
-                <div className="flex flex-col justify-center items-center text-center p-16 space-y-4 h-full">
-                    <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                    <h2 className="text-2xl font-bold tracking-tight font-display">Memuat Pratinjau...</h2>
+             <Card className="w-full rounded-xl overflow-hidden border-2 shadow-retro flex items-center justify-center">
+                <div className="w-full">
+                    <PDFViewer file={fileUrl} />
                 </div>
-            ) : (
-                 <Card className="w-full rounded-xl overflow-hidden border-2 shadow-retro flex items-center justify-center">
-                    <div className="w-full">
-                        <PDFViewer file={fileUrl} />
-                    </div>
-                </Card>
-            )}
+            </Card>
         </div>
         
         <div className="space-y-6">
-          {isLoading ? (
-              <div className="flex flex-col justify-center items-center text-center p-16 space-y-4 h-full">
-                  <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                  <h2 className="text-4xl font-bold tracking-tight font-display">Menganalisis...</h2>
-                  <p className="text-muted-foreground">Sabar ya, AI sedang bekerja!</p>
-              </div>
-          ) : analysis && analysisSections && analysisSections.length > 0 ? (
+          {analysis && analysisSections && analysisSections.length > 0 ? (
             <>
               <div className="text-center space-y-4">
                   <div>
@@ -298,3 +295,5 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
     </>
   );
 }
+
+    
