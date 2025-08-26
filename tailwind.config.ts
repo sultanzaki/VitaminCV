@@ -18,6 +18,9 @@ export default {
       },
     },
     extend: {
+      backgroundImage: {
+        'dotted-pattern': "radial-gradient(circle at 1px 1px, hsl(var(--border)) 1px, transparent 0)",
+      },
       fontFamily: {
         sans: ["var(--font-sans)", ...fontFamily.sans],
         display: ["var(--font-display)", ...fontFamily.sans],
@@ -85,6 +88,9 @@ export default {
       boxShadow: {
         'retro': '5px 5px 0px 0px hsl(var(--border))',
         'retro-sm': '3px 3px 0px 0px hsl(var(--border))',
+      },
+      backgroundSize: {
+        '4': '1rem 1rem',
       },
       keyframes: {
         'accordion-down': {

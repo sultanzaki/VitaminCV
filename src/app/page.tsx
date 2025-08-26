@@ -92,7 +92,7 @@ export default function Home() {
                         >
                             <Sparkles className="mr-2 h-5 w-5" />
                             Mulai Analisis 
-                            <span className="ml-2 inline-block rounded-md border-2 border-border bg-brand-yellow px-2 py-1 text-card-foreground shadow-retro-sm transition-transform group-hover:-translate-y-1">
+                            <span className="ml-2 inline-block rounded-md border-2 border-border bg-dotted-pattern px-2 py-1 text-foreground shadow-[2px_2px_0px_0px_hsl(var(--border))] transition-transform group-hover:-translate-y-1">
                               Gratis
                             </span>
                         </Button>
@@ -106,7 +106,7 @@ export default function Home() {
                   width={200}
                   height={200}
                   unoptimized
-                  className="absolute -bottom-20 -left-4 md:-left-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+                  className="absolute -bottom-20 -left-4 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
               />
               <Image 
                   key={new Date().getTime() + 1}
@@ -115,7 +115,7 @@ export default function Home() {
                   width={200}
                   height={200}
                   unoptimized
-                  className="absolute -top-20 -right-4 md:-right-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+                  className="absolute -top-20 -right-4 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
               />
           </div>
 
