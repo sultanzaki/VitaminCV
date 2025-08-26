@@ -116,13 +116,25 @@ export default {
         "marquee": {
             "0%": { transform: 'translateX(50%)' },
             "100%": { transform: 'translateX(-100%)' },
-        }
+        },
+        "swipe-up": {
+            "0%": { transform: "translateY(0)" },
+            "20%": { transform: "translateY(0)" },
+            "25%": { transform: "translateY(-100%)" },
+            "45%": { transform: "translateY(-100%)" },
+            "50%": { transform: "translateY(-200%)" },
+            "70%": { transform: "translateY(-200%)" },
+            "75%": { transform: "translateY(-300%)" },
+            "95%": { transform: "translateY(-300%)" },
+            "100%": { transform: "translateY(-400%)" },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         "fade-in": "fade-in 0.5s ease-in-out",
         "marquee": "marquee 30s linear infinite",
+        "swipe-up": "swipe-up 8s infinite",
       },
     },
   },

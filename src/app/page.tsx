@@ -92,8 +92,14 @@ export default function Home() {
                         >
                             <Sparkles className="mr-2 h-5 w-5" />
                             Mulai Analisis 
-                            <span className="ml-2 inline-block rounded-md border-2 border-border bg-dotted-pattern px-2 py-1 text-foreground shadow-[2px_2px_0px_0px_hsl(var(--border))] transition-transform group-hover:-translate-y-1">
-                              Gratis
+                            <span className="relative ml-2 inline-block h-7 w-[70px] overflow-hidden rounded-md border-2 border-border bg-dotted-pattern px-2 py-1 text-center font-bold text-foreground shadow-[2px_2px_0px_0px_hsl(var(--border))]">
+                                <div className="absolute inset-0 animate-swipe-up">
+                                    <div className="flex h-full items-center justify-center">Gratis</div>
+                                    <div className="flex h-full items-center justify-center">Free</div>
+                                    <div className="flex h-full items-center justify-center">무료</div>
+                                    <div className="flex h-full items-center justify-center">無料</div>
+                                    <div className="flex h-full items-center justify-center">Gratis</div>
+                                </div>
                             </span>
                         </Button>
                     </Link>
