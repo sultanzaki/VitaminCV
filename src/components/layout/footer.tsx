@@ -16,8 +16,8 @@ const WavyBorder = () => (
 
 export function Footer() {
   return (
-    <footer className="w-full mt-24">
-       <div className="container mx-auto px-4 md:px-6">
+    <footer className="w-full">
+       <div className="container mx-auto px-4 md:px-6 mt-24 mb-12">
         <div className="bg-brand-blue text-primary-foreground py-12 md:py-16 text-center border-4 border-brand-yellow rounded-xl shadow-retro">
             <div className="px-4 md:px-6 flex flex-col items-center space-y-6">
                 <h2 className="text-3xl md:text-5xl font-bold font-display">Siap untuk CV yang Lebih Baik?</h2>
