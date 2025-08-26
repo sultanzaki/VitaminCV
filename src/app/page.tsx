@@ -76,7 +76,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
       <Navbar />
-      <main className="flex-1 flex flex-col items-center p-4 md:p-12 animate-fade-in pt-12 md:pt-16">
+      <main className="flex-1 flex flex-col items-center p-4 md:p-12 animate-fade-in pt-12 md:pt-16 overflow-hidden">
         <div className="w-full max-w-6xl space-y-24">
            <div className="relative">
               <div className="text-center space-y-6 pt-8 md:pt-2">
@@ -102,7 +102,7 @@ export default function Home() {
                   alt="Mascot peeking from the side"
                   width={200}
                   height={200}
-                  className="absolute -bottom-20 -left-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+                  className="absolute -bottom-20 -left-4 md:-left-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
               />
               <Image 
                   key={new Date().getTime() + 1}
@@ -110,7 +110,7 @@ export default function Home() {
                   alt="Mascot peeking from the side"
                   width={200}
                   height={200}
-                  className="absolute -top-20 -right-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+                  className="absolute -top-20 -right-4 md:-right-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
               />
           </div>
 
@@ -237,4 +237,5 @@ export default function Home() {
       <Footer />
     </div>
   );
-}
+
+    
