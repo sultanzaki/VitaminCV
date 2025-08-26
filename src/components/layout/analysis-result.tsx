@@ -55,13 +55,6 @@ interface AnalysisResultProps {
     onReset: () => void;
 }
 
-const ShopeeIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" {...props}>
-        <path fill="currentColor" d="M187.81 40.37a8 8 0 0 0-11-2.22l-42 22.11a8 8 0 0 0-3.57 10.42l15.11 36.32-35.42-3.13a8 8 0 0 0-7.79 6.27l-13.63 48.1a8 8 0 0 0 6.26 9.42L144 184a8.1 8.1 0 0 0 1.9.23 8 8 0 0 0 7.79-6.27l13.63-48.1a8 8 0 0 0-6.26-9.42l-20.15-6.09.28.16 28.53-12.68L204 144a8.1 8.1 0 0 0 1.9.23 8 8 0 0 0 7.79-6.27l13.63-48.1a8 8 0 0 0-6.26-9.42l-48.09-13.63a8 8 0 0 0-1.63-.21Zm-32.33 103.77L144 180.41l-47.88-13.52 11-38.83 45 4Z" />
-        <path fill="currentColor" d="M228.68 76.62a8 8 0 0 0-9.42-6.26l-48.1 13.63a8 8 0 0 0-6.27 9.42L180.41 144l29.7-88.14a8 8 0 0 0-1.43-8.24ZM46.12 131.62a8 8 0 0 0-9.42-6.26L21.32 132a8 8 0 0 0-6.27 9.42l13.63 48.1a8 8 0 0 0 9.42 6.26l15.38-4.34Z" />
-    </svg>
-)
-
 export default function AnalysisResult({ file, fileUrl, jobDescription, onReset }: AnalysisResultProps) {
   const [analysis, setAnalysis] = useState<AnalyzeResumeOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -263,43 +256,40 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                         Gunakan voucher untuk membuka semua bagian laporan, mendapatkan analisis mendalam, dan mengunduh hasil dalam format PDF.
                     </p>
                     
-                    <form onSubmit={handleUnlockAnalysis}>
-                      <Card className="p-4 rounded-xl border-2 shadow-retro bg-card text-center space-y-4">
-                          <h3 className="text-xl font-bold font-display text-foreground">Punya Voucher?</h3>
-                           {error && (
-                            <p className={`text-sm font-medium text-destructive`}>
-                              {error}
-                            </p>
-                          )}
-                          <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
-                            <Input 
-                                type="text" 
-                                placeholder="Masukkan kode voucher"
-                                value={voucherCode}
-                                onChange={(e) => {
-                                    setVoucherCode(e.target.value.toUpperCase())
-                                    setError(null)
-                                }}
-                                className="max-w-xs text-center"
-                                disabled={isUnlocking}
-                            />
-                            <Button type="submit" className="shadow-retro-sm" disabled={isUnlocking}>
-                                {isUnlocking ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Ticket className="mr-2 h-5 w-5" />} 
-                                Buka dan Temukan Potensimu!
-                            </Button>
-                          </div>
-                           {shopeeLink && (
-                              <div className="flex items-center justify-center pt-2">
-                                <a href={shopeeLink} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-                                    <Button type="button" variant="outline" className="shadow-retro-sm w-full" style={{backgroundColor: '#F95833', color: 'white', borderColor: '#F95833'}}>
-                                      <ShopeeIcon className="mr-2 h-5 w-5" />
-                                      Beli di Shopee
-                                    </Button>
-                                </a>
-                              </div>
-                            )}
-                      </Card>
+                    <form onSubmit={handleUnlockAnalysis} className="space-y-4">
+                        <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                        <Input 
+                            type="text" 
+                            placeholder="Masukkan kode voucher"
+                            value={voucherCode}
+                            onChange={(e) => {
+                                setVoucherCode(e.target.value.toUpperCase())
+                                setError(null)
+                            }}
+                            className="max-w-xs text-center"
+                            disabled={isUnlocking}
+                        />
+                        <Button type="submit" className="shadow-retro-sm w-full sm:w-auto" disabled={isUnlocking}>
+                            {isUnlocking ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Ticket className="mr-2 h-5 w-5" />} 
+                            Gunakan Voucher
+                        </Button>
+                        </div>
+                        {error && (
+                        <p className={`text-sm font-medium text-destructive`}>
+                            {error}
+                        </p>
+                        )}
                     </form>
+
+                    {shopeeLink && (
+                        <div className="flex items-center justify-center">
+                          <a href={shopeeLink} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+                              <Button type="button" variant="outline" className="shadow-retro-sm w-full bg-background hover:bg-muted">
+                                Beli voucher di Shopee
+                              </Button>
+                          </a>
+                        </div>
+                    )}
                 </Card>
               )}
               
@@ -328,6 +318,3 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
     </>
   );
 }
-
-    
-    
