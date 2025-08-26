@@ -284,7 +284,7 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                     {shopeeLink && (
                         <div className="flex items-center justify-center">
                           <a href={shopeeLink} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
-                              <Button type="button" variant="outline" className="shadow-retro-sm w-full bg-background hover:bg-muted">
+                              <Button type="button" className="shadow-retro-sm w-full bg-accent text-accent-foreground hover:bg-accent/90">
                                 Beli voucher di Shopee
                               </Button>
                           </a>
