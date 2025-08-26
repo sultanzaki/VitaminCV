@@ -97,18 +97,20 @@ export default function Home() {
                   </div>
               </div>
               <Image 
+                  key={new Date().getTime()}
                   src="/mascot1.png"
                   alt="Mascot peeking from the side"
                   width={200}
                   height={200}
-                  className="absolute -bottom-20 -left-10 md:-left-24 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+                  className="absolute -bottom-20 -left-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
               />
               <Image 
+                  key={new Date().getTime() + 1}
                   src="/mascot2.png"
                   alt="Mascot peeking from the side"
                   width={200}
                   height={200}
-                  className="absolute -top-20 -right-10 md:-right-24 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
+                  className="absolute -top-20 -right-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
               />
           </div>
 
