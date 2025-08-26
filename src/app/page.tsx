@@ -74,44 +74,26 @@ const testimonials = [
 ]
 
 export default function Home() {
-  const router = useRouter();
-  const [isNavigating, setIsNavigating] = useState(false);
-
-  const handleNavigate = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    setIsNavigating(true);
-    router.push('/analyze');
-  };
-
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
       <Navbar />
       <main className="flex-1 flex flex-col items-center p-4 md:p-12 animate-fade-in pt-12 md:pt-16">
         <div className="w-full max-w-6xl space-y-24">
-          <div className="text-center space-y-6 pt-8">
+          <div className="text-center space-y-6 pt-2">
               <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Upgrade CV-mu, Sekarang!</h1>
               <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
                 Dapatkan feedback dari AI untuk membuat CV-mu dilirik perusahaan impian. Cepat dan mudah!
               </p>
               <div className="pt-4">
-                <Button 
-                  size="lg" 
-                  className="rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1"
-                  onClick={handleNavigate}
-                  disabled={isNavigating}
-                >
-                  {isNavigating ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Membuka Halaman...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="mr-2 h-5 w-5" />
-                      Mulai Analisis Gratis
-                    </>
-                  )}
-                </Button>
+                <Link href="/analyze" legacyBehavior={false}>
+                    <Button 
+                      size="lg" 
+                      className="rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-accent text-accent-foreground hover:bg-accent/90 h-16 px-10 text-xl"
+                    >
+                        <Sparkles className="mr-2 h-5 w-5" />
+                        Mulai Analisis Gratis
+                    </Button>
+                </Link>
               </div>
           </div>
 
@@ -238,7 +220,5 @@ export default function Home() {
     </div>
   );
 }
-
-    
 
     
