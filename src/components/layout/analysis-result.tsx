@@ -262,7 +262,7 @@ export default function AnalysisResult({ file, fileUrl, jobDescription, onReset 
                             />
                             <Button type="submit" className="shadow-retro-sm" disabled={isUnlocking}>
                                 {isUnlocking ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Ticket className="mr-2 h-5 w-5" />} 
-                                Buka & Analisis Ulang
+                                Buka dan Temukan Potensimu!
                             </Button>
                           </div>
                       </Card>

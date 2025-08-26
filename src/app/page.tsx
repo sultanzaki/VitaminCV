@@ -53,14 +53,14 @@ const testimonials = [
         name: "Budi Santoso",
         role: "Mahasiswa Tingkat Akhir",
         avatar: "https://placehold.co/100x100.png",
-        comment: "CV Buddy ngebantu banget! Aku jadi tahu apa aja yang perlu diperbaiki di CV-ku. Fitur analisisnya keren dan sarannya mudah diikuti.",
+        comment: "VitaminCV ngebantu banget! Aku jadi tahu apa aja yang perlu diperbaiki di CV-ku. Fitur analisisnya keren dan sarannya mudah diikuti.",
         hint: "person face"
     },
     {
         name: "Citra Lestari",
         role: "Fresh Graduate",
         avatar: "https://placehold.co/100x100.png",
-        comment: "Awalnya bingung kenapa lamaranku sering ditolak. Setelah pakai CV Buddy, aku sadar CV-ku nggak ATS-friendly. Sekarang jadi lebih pede!",
+        comment: "Awalnya bingung kenapa lamaranku sering ditolak. Setelah pakai VitaminCV, aku sadar CV-ku nggak ATS-friendly. Sekarang jadi lebih pede!",
         hint: "person face"
     },
     {
@@ -88,10 +88,13 @@ export default function Home() {
                     <Link href="/analyze" legacyBehavior={false}>
                         <Button 
                           size="lg" 
-                          className="rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-accent text-accent-foreground hover:bg-accent/90 h-16 px-10 text-xl"
+                          className="group rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-accent text-accent-foreground hover:bg-accent/90 h-16 px-10 text-xl"
                         >
                             <Sparkles className="mr-2 h-5 w-5" />
-                            Mulai Analisis Gratis
+                            Mulai Analisis 
+                            <span className="ml-2 inline-block rounded-md border-2 border-border bg-brand-yellow px-2 py-1 text-card-foreground shadow-retro-sm transition-transform group-hover:-translate-y-1">
+                              Gratis
+                            </span>
                         </Button>
                     </Link>
                   </div>
@@ -102,6 +105,7 @@ export default function Home() {
                   alt="Mascot peeking from the side"
                   width={200}
                   height={200}
+                  unoptimized
                   className="absolute -bottom-20 -left-4 md:-left-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
               />
               <Image 
@@ -110,6 +114,7 @@ export default function Home() {
                   alt="Mascot peeking from the side"
                   width={200}
                   height={200}
+                  unoptimized
                   className="absolute -top-20 -right-4 md:-right-10 h-28 w-28 md:h-48 md:w-48 animate-fade-in"
               />
           </div>
@@ -210,7 +215,7 @@ export default function Home() {
               <div className="text-center space-y-4">
                   <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground font-display">Tanya Jawab</h2>
                   <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                      Beberapa pertanyaan yang sering muncul dari teman-teman mahasiswa.
+                      Beberapa pertanyaan yang sering muncul dari teman-teman.
                   </p>
               </div>
               
@@ -237,5 +242,4 @@ export default function Home() {
       <Footer />
     </div>
   );
-
-    
+}

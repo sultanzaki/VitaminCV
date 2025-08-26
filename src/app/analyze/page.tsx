@@ -154,7 +154,7 @@ export default function AnalyzePage() {
         <div className="w-full max-w-6xl space-y-16">
           {!showResults ? (
             <div ref={uploadRef} className="pt-8">
-              <div className="text-center space-y-6">
+              <div className="text-center space-y-6 mb-10">
                   <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground font-display">Analisis CV-mu</h1>
                   <p className="text-muted-foreground text-lg max-w-3xl mx-auto">
                     Upload CV-mu dalam format PDF untuk mendapatkan analisis mendalam dari AI.
@@ -205,7 +205,7 @@ export default function AnalyzePage() {
 
 
                         <Button type="submit" className="w-full rounded-lg text-lg font-bold border-2 shadow-retro-sm hover:shadow-none transition-all hover:-translate-y-1" size="lg" disabled={!file || isLoading}>
-                          {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Sparkles className="mr-2 h-5 w-5" />} Lanjutkan
+                          {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Sparkles className="mr-2 h-5 w-5" />} Analisis yuk!
                         </Button>
                       </form>
                     </CardContent>
