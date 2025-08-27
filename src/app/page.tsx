@@ -86,22 +86,31 @@ export default function Home() {
                   </p>
                   <div className="pt-4">
                     <Link href="/analyze" legacyBehavior={false}>
-                        <Button 
-                          size="lg" 
-                          className="group rounded-xl text-lg font-bold border-4 border-border shadow-[8px_8px_0px_0px_hsl(var(--border))] hover:shadow-none transition-all hover:-translate-y-2 hover:-translate-x-2 bg-accent text-accent-foreground hover:bg-accent/90 h-16 px-10 text-xl"
+                    <Button 
+                        size="lg" 
+                        className="group rounded-xl font-bold border-4 border-border 
+                                    shadow-[6px_6px_0px_0px_hsl(var(--border))] hover:shadow-none 
+                                    transition-all hover:-translate-y-2 hover:-translate-x-2 
+                                    bg-accent text-accent-foreground hover:bg-accent/90 
+                                    h-16 md:h-16 px-8 md:px-10 text-lg md:text-xl"
                         >
-                            <Sparkles className="mr-2 h-5 w-5" />
-                            Mulai Analisis 
-                            <span className="relative ml-2 inline-block h-8 w-[90px] overflow-hidden rounded-md border-2 border-border bg-brand-yellow px-1 py-1 text-center font-bold text-card-foreground shadow-[2px_2px_0px_0px_hsl(var(--border))]">
-                                <div className="absolute inset-0 animate-swipe-up">
-                                    <div className="flex h-full items-center justify-center">Gratis</div>
-                                    <div className="flex h-full items-center justify-center">Free</div>
-                                    <div className="flex h-full items-center justify-center">무료</div>
-                                    <div className="flex h-full items-center justify-center">無料</div>
-                                    <div className="flex h-full items-center justify-center">Gratis</div>
-                                </div>
-                            </span>
+                        <Sparkles className="mr-2 h-6 w-6" />
+                        Mulai Analisis 
+                        <span className="relative ml-2 inline-block 
+                                        h-9 md:h-8 w-[95px] md:w-[90px] overflow-hidden 
+                                        rounded-md border-2 border-border bg-brand-yellow 
+                                        px-1 py-1 text-center font-bold text-card-foreground 
+                                        shadow-[2px_2px_0px_0px_hsl(var(--border))]">
+                            <div className="absolute inset-0 animate-swipe-up">
+                            <div className="flex h-full items-center justify-center">Gratis</div>
+                            <div className="flex h-full items-center justify-center">Free</div>
+                            <div className="flex h-full items-center justify-center">무료</div>
+                            <div className="flex h-full items-center justify-center">無料</div>
+                            <div className="flex h-full items-center justify-center">Gratis</div>
+                            </div>
+                        </span>
                         </Button>
+
                     </Link>
                   </div>
               </div>

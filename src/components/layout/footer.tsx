@@ -65,16 +65,25 @@ export function Footer() {
                     Analisis CV berbasis AI untuk membantumu mendapatkan pekerjaan impian.
                   </p>
                 </div>
-                <div className="flex justify-center md:justify-end items-center gap-6">
-                    <Link href="/tos" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        Syarat dan Ketentuan
-                    </Link>
-                    <Link href="/privacy-policy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        Kebijakan Privasi
-                    </Link>
-                    <Link href="/disclaimer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        Penafian
-                    </Link>
+                <div className="flex flex-col md:flex-row justify-center md:justify-end items-center gap-3 md:gap-6 text-center">
+                  <Link 
+                    href="/tos" 
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Syarat dan Ketentuan
+                  </Link>
+                  <Link 
+                    href="/privacy-policy" 
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Kebijakan Privasi
+                  </Link>
+                  <Link 
+                    href="/disclaimer" 
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Penafian
+                  </Link>
                 </div>
             </div>
             <div className="mt-12 text-center text-muted-foreground text-sm">
