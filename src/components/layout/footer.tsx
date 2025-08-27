@@ -65,6 +65,14 @@ export function Footer() {
                     Analisis CV berbasis AI untuk membantumu mendapatkan pekerjaan impian.
                   </p>
                 </div>
+                <div className="flex justify-center md:justify-end items-center gap-6">
+                    <Link href="/tos" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        Terms of Service
+                    </Link>
+                    <Link href="/privacy-policy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        Privacy Policy
+                    </Link>
+                </div>
             </div>
             <div className="mt-12 text-center text-muted-foreground text-sm">
                 &copy; {new Date().getFullYear()} VitaminCV. All Rights reserved.
