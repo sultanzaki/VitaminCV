@@ -10,7 +10,7 @@ export default function PrivacyPolicyPage() {
         <Card className="w-full max-w-3xl shadow-retro border-2">
             <CardContent className="p-6 md:p-8">
                 <div className="prose prose-sm md:prose-base dark:prose-invert space-y-4">
-                <h1 className="mb-2">Privacy Policy – VitaminCV</h1>
+                <h1 className="mb-2">Kebijakan Privasi – VitaminCV</h1>
                 <p><strong>Last updated:</strong> 27 Agustus 2025</p>
                 <p>
                     VitaminCV menghormati privasi pengguna. Kebijakan privasi ini menjelaskan

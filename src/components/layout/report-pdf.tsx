@@ -138,7 +138,7 @@ export function ReportPDF({ analysis, fileName = 'cv-analysis-report', children 
             pdf.setFontSize(8);
             pdf.setTextColor(150, 150, 150);
             const footerY = pdf.internal.pageSize.getHeight() - 20;
-            pdf.text(`Dihasilkan oleh CV Buddy`, margin, footerY);
+            pdf.text(`Dihasilkan oleh VitaminCV`, margin, footerY);
             pdf.text(`Halaman ${i} dari ${pageCount}`, pdfWidth - margin, footerY, { align: 'right' });
         }
 

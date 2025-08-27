@@ -116,5 +116,6 @@
   }
   body {
     @apply bg-background text-foreground pt-[--announcement-bar-height] transition-all;
+    overflow-y: scroll;
   }
 }

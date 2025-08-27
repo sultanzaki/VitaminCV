@@ -67,10 +67,13 @@ export function Footer() {
                 </div>
                 <div className="flex justify-center md:justify-end items-center gap-6">
                     <Link href="/tos" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        Terms of Service
+                        Syarat dan Ketentuan
                     </Link>
                     <Link href="/privacy-policy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        Privacy Policy
+                        Kebijakan Privasi
+                    </Link>
+                    <Link href="/disclaimer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        Penafian
                     </Link>
                 </div>
             </div>
